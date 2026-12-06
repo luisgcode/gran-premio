@@ -22,7 +22,8 @@
       "hatCx": 0.417,
       "eyeY": 0.575,
       "lines": [
-        "Me tienes que matar"
+        "Me tienes que matar",
+        "Todos están contra mí"
       ]
     },
     {
@@ -34,7 +35,9 @@
       "hatCx": 0.445,
       "eyeY": 0.52,
       "lines": [
-        "¿Un trencito?"
+        "¿Un trencito?",
+        "Tengo nuevas reglas pal Catan",
+        "Tengo nuevas ideas"
       ]
     },
     {
@@ -47,7 +50,8 @@
       "eyeY": 0.55,
       "lines": [
         "Déjame pensar",
-        "¡El bendito naranja!!!!"
+        "¡El bendito naranja!!!!",
+        "Quédese callao, hombre"
       ]
     }
   ],
@@ -131,6 +135,21 @@
       "player": "luis",
       "game": "catan",
       "at": "2026-11-20T22:30:00-05:00"
+    },
+    {
+      "player": "john",
+      "game": "ticket",
+      "at": "2026-12-05T19:30:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "catan",
+      "at": "2026-12-05T20:45:00-05:00"
+    },
+    {
+      "player": "john",
+      "game": "catan",
+      "at": "2026-12-05T22:00:00-05:00"
     }
   ],
   "sharedLines": [
