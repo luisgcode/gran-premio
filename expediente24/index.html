@@ -263,7 +263,7 @@ function render(){
 }
 /* everyone's phone checks every few seconds whether the director revealed the results */
 load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
-setInterval(function(){ if (REVEALED) return; load().then(function(){ if (REVEALED) render(); }).catch(function(){}); }, 4000);
+setInterval(function(){ var was = REVEALED; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); } }).catch(function(){}); }, 4000);
 </script>
 </body>
 </html>
