@@ -95,6 +95,15 @@ h1.glitch{position:relative;animation:glitch 6s infinite}
 .abduct{position:fixed;left:50%;top:40%;z-index:10;pointer-events:none;animation:abduct 1.6s ease-in forwards}
 @keyframes abduct{0%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-70vh) scale(.2) rotate(20deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#sky *{animation:none!important}}
+.dossier{border-top:1px dashed var(--line);padding:12px 0 4px}
+.dname{font-family:"Special Elite",monospace;font-size:19px;color:var(--green);margin-bottom:6px}
+.dname span{float:right;color:var(--ink);font-size:15px}
+.drow{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+.drow b{flex:1;font-weight:600}
+.drow i{font-style:normal;color:var(--muted);font-weight:400;font-size:12px}
+.dnums{display:flex;gap:4px}
+.dnums em{font-style:normal;width:22px;height:22px;line-height:22px;text-align:center;border-radius:5px;background:#20261c;font-size:12px}
+.drow strong{width:28px;text-align:right;color:var(--amber)}
 @keyframes drop{from{opacity:0;transform:translateY(-20px) rotate(-6deg)}to{opacity:1}}
 .hat{font-size:54px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
@@ -254,6 +263,13 @@ function showAwards(S){
     var best = S.slice().sort(function(a, b){ return b.cat[c.k] - a.cat[c.k]; })[0];
     return '<div class="award"><span>' + names[c.k] + '</span><b>' + esc(best.p.name) + '</b></div>';
   }).join("") + '</div>';
+  /* the files are declassified: who gave what to whom, to start the arguments */
+  h += '<div class="card"><div class="stamp">ARCHIVO DESCLASIFICADO</div><h2>¿Quién le dio qué?</h2>' + S.map(function(sc){
+    var vs = VOTES.filter(function(v){ return v.presenter === sc.p.id; }).sort(function(a, b){ return tot(b) - tot(a); });
+    return '<div class="dossier"><div class="dname">' + esc(sc.p.name) + ' <span>' + sc.total + ' pts</span></div>' + vs.map(function(v){
+      return '<div class="drow"><b>' + esc(P(v.voter) ? P(v.voter).name : v.voter) + (v.voter === v.presenter ? ' <i>(a sí mismo)</i>' : '') + '</b><span class="dnums">' + CATS.map(function(c){ return '<em title="' + c.t + '">' + v[c.k] + '</em>'; }).join("") + '</span><strong>' + tot(v) + '</strong></div>';
+    }).join("") + '</div>';
+  }).join("") + '<p class="tally">Orden de los números: ' + CATS.map(function(c){ return c.t; }).join(" · ") + '</p></div>';
   if (ME === HOST) h += '<button class="ghost" id="hide">Ocultar resultados (volver a votar)</button> <button class="ghost" id="wipe">Borrar todos los votos</button>';
   document.getElementById("awards").innerHTML = h;
   var hd = document.getElementById("hide"); if (hd) hd.onclick = function(){ setReveal(false).then(function(){ REVEAL_T = null; render(); }); };
@@ -277,6 +293,7 @@ function confirmSend(){
     }).catch(function(){ go.disabled = false; go.textContent = "Enviar"; toast("No se pudo enviar, intenta de nuevo"); });
   };
 }
+function tot(v){ return CATS.reduce(function(a, c){ return a + v[c.k]; }, 0); }
 function confirmWipe(){ return window.confirm("¿Borrar todos los votos? Esto no se puede deshacer."); }
 function modeNote(){ return LIVE ? "" : '<p class="mode">Modo prueba: los votos se guardan solo en este teléfono. Cambia de nombre para votar como otra persona.</p>'; }
 
