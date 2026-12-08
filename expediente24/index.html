@@ -198,7 +198,7 @@ function screenVote(){
         [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
     }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Enviar voto</button></div>';
   }
-  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * PLAYERS.length) + '</p><button class="danger" id="reveal">Revelar resultados</button></div>';
+  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * PLAYERS.length) + '</p>' + (VOTES.length >= PLAYERS.length * PLAYERS.length ? '<button class="danger" id="reveal">Revelar resultados</button>' : '<p class="tally">El botón para revelar aparece cuando lleguen los ' + (PLAYERS.length * PLAYERS.length) + ' votos.</p>') + '</div>';
   h += modeNote();
   $app.innerHTML = h;
   document.getElementById("chgMe").onclick = function(){ localStorage.removeItem("e24_me"); ME = ""; CUR = null; render(); };
@@ -210,8 +210,7 @@ function screenVote(){
   if (sv) sv.onclick = function(){ confirmSend(); };
   var rv = document.getElementById("reveal");
   if (rv) rv.onclick = function(){
-    var miss = PLAYERS.length * PLAYERS.length - VOTES.length;
-    if (!window.confirm(miss > 0 ? "Faltan " + miss + " votos por enviar. ¿Revelar los resultados igual en todos los teléfonos?" : "¿Revelar los resultados en todos los teléfonos?")) return;
+    if (!window.confirm("¿Revelar los resultados en todos los teléfonos?")) return;
     setReveal(true).then(render);
   };
 }
@@ -325,7 +324,7 @@ function abduct(){
 }
 /* everyone's phone checks every few seconds whether the director revealed the results */
 load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
-setInterval(function(){ var was = REVEALED; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); } }).catch(function(){}); }, 4000);
+setInterval(function(){ var was = REVEALED, n = VOTES.length; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); } else if (!REVEALED && ME === HOST && VOTES.length !== n && !document.querySelector(".ov")) render(); }).catch(function(){}); }, 4000);
 </script>
 </body>
 </html>
