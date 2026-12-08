@@ -184,7 +184,11 @@ function screenVote(){
   var sv = document.getElementById("save");
   if (sv) sv.onclick = function(){ confirmSend(); };
   var rv = document.getElementById("reveal");
-  if (rv) rv.onclick = function(){ setReveal(true).then(render); };
+  if (rv) rv.onclick = function(){
+    var miss = PLAYERS.length * PLAYERS.length - VOTES.length;
+    if (!window.confirm(miss > 0 ? "Faltan " + miss + " votos por enviar. ¿Revelar los resultados igual en todos los teléfonos?" : "¿Revelar los resultados en todos los teléfonos?")) return;
+    setReveal(true).then(render);
+  };
 }
 /* ---------- the reveal: same on every phone ---------- */
 function scores(){
