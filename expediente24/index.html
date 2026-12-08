@@ -71,12 +71,37 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px}
 .slam{font-family:"Special Elite",monospace;font-size:46px;color:var(--red);border:6px solid var(--red);padding:6px 18px;transform:rotate(-12deg);animation:slam .45s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 18px rgba(255,59,59,.4)}
 .slamsub{margin-top:28px;color:var(--ink);font-weight:600;animation:drop .5s .35s both}
 @keyframes slam{0%{transform:rotate(-12deg) scale(3.2);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+/* ---------- the sky behind everything: stars, UFOs, lasers, comets, a peeking alien ---------- */
+.wrap{position:relative;z-index:2}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#dfffd6;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.15}}
+.ufo{position:absolute;width:86px;height:46px;animation:ufoX linear forwards}
+.ufo .body{animation:wob 1.1s ease-in-out infinite alternate}
+.ufo .beam{position:absolute;left:23px;top:30px;width:40px;height:0;background:linear-gradient(rgba(125,255,106,.55),rgba(125,255,106,0));clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);transition:height .5s}
+.ufo.beaming .beam{height:220px}
+@keyframes ufoX{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+@keyframes wob{from{transform:translateY(-4px) rotate(-4deg)}to{transform:translateY(4px) rotate(4deg)}}
+.laser{position:absolute;height:3px;width:140px;border-radius:3px;box-shadow:0 0 12px currentColor,0 0 3px #fff;animation:laser .7s linear forwards}
+@keyframes laser{from{transform:translate(var(--lx0),0) rotate(var(--la))}to{transform:translate(var(--lx1),var(--ly)) rotate(var(--la))}}
+.comet{position:absolute;width:160px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);border-radius:2px;animation:comet 1.4s ease-in forwards;filter:drop-shadow(0 0 6px #bfe)}
+@keyframes comet{from{transform:translate(0,0) rotate(28deg);opacity:1}to{transform:translate(-700px,380px) rotate(28deg);opacity:0}}
+.alien{position:absolute;bottom:-60px;font-size:46px;animation:peek 3.4s ease-in-out forwards}
+@keyframes peek{0%,100%{transform:translateY(0)}25%,70%{transform:translateY(-62px)}35%{transform:translateY(-62px) rotate(-12deg)}55%{transform:translateY(-62px) rotate(12deg)}}
+.boom{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 30px 12px var(--red);animation:boom .45s ease-out forwards}
+@keyframes boom{to{transform:scale(5);opacity:0}}
+h1.glitch{position:relative;animation:glitch 6s infinite}
+@keyframes glitch{0%,92%,100%{transform:none;text-shadow:0 0 18px rgba(125,255,106,.35)}93%{transform:translate(2px,-1px) skewX(8deg);text-shadow:-3px 0 var(--red),3px 0 #57c7ff}95%{transform:translate(-2px,1px);text-shadow:3px 0 var(--red),-3px 0 #57c7ff}97%{transform:none}}
+.abduct{position:fixed;left:50%;top:40%;z-index:10;pointer-events:none;animation:abduct 1.6s ease-in forwards}
+@keyframes abduct{0%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-70vh) scale(.2) rotate(20deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#sky *{animation:none!important}}
 @keyframes drop{from{opacity:0;transform:translateY(-20px) rotate(-6deg)}to{opacity:1}}
 .hat{font-size:54px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
 </style>
 </head>
 <body>
+<div id="sky"></div>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast">Voto guardado ✓</div>
 <script>
@@ -149,7 +174,7 @@ function myVote(pid){ return VOTES.filter(function(v){ return v.voter === ME && 
 
 /* ---------- screens ---------- */
 function header(){
-  return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1>Noche de Teorías</h1>';
+  return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1 class="glitch">Noche de Teorías</h1>';
 }
 function screenPickMe(){
   $app.innerHTML = header() + '<p class="sub">¿Quién eres? Elige tu nombre (solo la primera vez).</p><div class="grid">' +
@@ -247,6 +272,7 @@ function confirmSend(){
     saveVote(v).then(function(){
       ov.innerHTML = '<div class="slam">CLASIFICADO</div><div class="slamsub">Voto para ' + esc(who) + ' enviado</div>';
       if (navigator.vibrate) navigator.vibrate([30, 40, 80]);
+      setTimeout(abduct, 900);
       setTimeout(function(){ ov.classList.add("out"); }, 1700);
       setTimeout(function(){ ov.remove(); DRAFT = {}; render(); }, 2100);
     }).catch(function(){ go.disabled = false; go.textContent = "Enviar"; toast("No se pudo enviar, intenta de nuevo"); });
@@ -260,6 +286,42 @@ function render(){
   if (REVEALED) return screenReveal();
   REVEAL_T = null;
   screenVote();
+}
+/* ---------- the animated sky ---------- */
+var SKY = document.getElementById("sky");
+var UFO_SVG = '<svg class="body" viewBox="0 0 86 46" width="86" height="46"><ellipse cx="43" cy="18" rx="16" ry="13" fill="rgba(180,255,240,.55)" stroke="#bfffe8" stroke-width="1.5"/><ellipse cx="43" cy="28" rx="42" ry="11" fill="#5b6a72"/><ellipse cx="43" cy="25" rx="42" ry="8" fill="#9fb0b8"/><circle cx="18" cy="28" r="3" fill="#7dff6a"/><circle cx="33" cy="31" r="3" fill="#ffcf4a"/><circle cx="53" cy="31" r="3" fill="#ff3b3b"/><circle cx="68" cy="28" r="3" fill="#7dff6a"/></svg>';
+function rnd(a, b){ return a + Math.random() * (b - a); }
+function skyAdd(el, life){ SKY.appendChild(el); setTimeout(function(){ el.remove(); }, life); return el; }
+(function(){ for (var i = 0; i < 60; i++) { var st = document.createElement("div"); st.className = "star"; st.style.left = rnd(0, 100) + "%"; st.style.top = rnd(0, 100) + "%"; st.style.animationDelay = rnd(0, 3) + "s"; st.style.opacity = rnd(.3, 1); SKY.appendChild(st); } })();
+function ufo(y, fast){
+  var w = innerWidth, ltr = Math.random() < 0.5, d = fast ? rnd(2.2, 3) : rnd(6, 10), u = document.createElement("div");
+  u.className = "ufo"; u.innerHTML = '<div class="beam"></div>' + UFO_SVG;
+  u.style.top = (y !== undefined ? y : rnd(4, 60)) + "%"; u.style.setProperty("--x0", (ltr ? -100 : w + 20) + "px"); u.style.setProperty("--x1", (ltr ? w + 20 : -100) + "px");
+  u.style.animationDuration = d + "s";
+  if (!fast && Math.random() < 0.6) setTimeout(function(){ u.classList.add("beaming"); setTimeout(function(){ u.classList.remove("beaming"); }, 1400); }, d * 400);
+  return skyAdd(u, d * 1000 + 200);
+}
+function laser(){
+  var w = innerWidth, h = innerHeight, ltr = Math.random() < 0.5, l = document.createElement("div"), y0 = rnd(.1, .8) * h, dy = rnd(-120, 120);
+  l.className = "laser"; l.style.top = y0 + "px"; l.style.color = Math.random() < 0.5 ? "#7dff6a" : "#ff3b3b"; l.style.background = "currentColor";
+  l.style.setProperty("--lx0", (ltr ? -160 : w + 20) + "px"); l.style.setProperty("--lx1", (ltr ? w + 20 : -160) + "px"); l.style.setProperty("--ly", dy + "px"); l.style.setProperty("--la", Math.atan2(dy, ltr ? w : -w) + "rad");
+  skyAdd(l, 800);
+  if (Math.random() < 0.35) setTimeout(function(){ var b = document.createElement("div"); b.className = "boom"; b.style.left = rnd(.2, .8) * w + "px"; b.style.top = y0 + dy / 2 + "px"; skyAdd(b, 500); }, 350);
+}
+function comet(){ var c = document.createElement("div"); c.className = "comet"; c.style.left = rnd(.5, 1.1) * innerWidth + "px"; c.style.top = rnd(-.05, .3) * innerHeight + "px"; skyAdd(c, 1500); }
+function alien(){ var a = document.createElement("div"); a.className = "alien"; a.textContent = Math.random() < 0.7 ? "👽" : "🛸"; a.style.left = (Math.random() < 0.5 ? rnd(2, 12) : rnd(78, 90)) + "%"; skyAdd(a, 3500); }
+/* a show that never stops: something new every 1.5 to 4 seconds, a laser fight now and then */
+(function loop(){
+  var r = Math.random();
+  if (r < 0.32) ufo(); else if (r < 0.62) laser(); else if (r < 0.8) comet(); else if (r < 0.92) alien();
+  else { laser(); setTimeout(laser, 160); setTimeout(laser, 330); }
+  setTimeout(loop, rnd(1500, 4000));
+})();
+ufo(12);
+/* the vote flies away with a UFO */
+function abduct(){
+  var u = ufo(28, true); var v = document.createElement("div"); v.className = "abduct"; v.textContent = "🗳️"; v.style.fontSize = "64px"; document.body.appendChild(v); setTimeout(function(){ v.remove(); }, 1700);
+  laser(); setTimeout(laser, 200);
 }
 /* everyone's phone checks every few seconds whether the director revealed the results */
 load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
