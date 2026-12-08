@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Expediente 24</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Expediente 24: secret voting for the conspiracy night (Dec 24) ---------- */
+:root{
+  --bg:#0d0f0c; --panel:#171a15; --line:#2c3328; --ink:#e9efe2; --muted:#93a08a;
+  --green:#7dff6a; --red:#ff3b3b; --amber:#ffcf4a; --paper:#efe6cf; --paperInk:#2a241a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;min-height:100%}
+body{background:radial-gradient(1200px 600px at 50% -10%, #1d2a18 0%, var(--bg) 60%) fixed}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1,h2,.mono{font-family:"Special Elite",ui-monospace,monospace;letter-spacing:.02em}
+h1{font-size:28px;margin:6px 0 2px;color:var(--green);text-shadow:0 0 18px rgba(125,255,106,.35)}
+h2{font-size:20px;margin:0 0 12px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);padding:2px 10px;transform:rotate(-4deg);font-family:"Special Elite",monospace;font-size:13px;letter-spacing:.12em;margin-bottom:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px}
+.pick{background:#20261c;color:var(--ink);border:1px solid var(--line);padding:16px 10px;font-weight:600;font-size:17px;min-height:64px;text-align:center}
+.pick small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:3px}
+.pick.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(125,255,106,.35) inset;color:var(--green)}
+.pick .ok{color:var(--green);font-size:12px;display:block;margin-top:3px}
+.cat{margin:0 0 16px}
+.cat b{display:block;font-size:16px}
+.cat span{display:block;color:var(--muted);font-size:13px;margin:2px 0 8px}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dots button{background:#20261c;color:var(--ink);border:1px solid var(--line);height:48px;font-size:18px;font-weight:800}
+.dots button.on{background:var(--green);color:#0b1408;border-color:var(--green)}
+.primary{width:100%;background:var(--green);color:#0b1408;font-weight:800;font-size:17px;padding:15px;margin-top:6px}
+.primary:disabled{opacity:.35}
+.ghost{background:none;color:var(--muted);text-decoration:underline;padding:8px;font-size:13px}
+.danger{width:100%;background:var(--red);color:#fff;font-weight:800;font-size:17px;padding:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who{font-size:13px;color:var(--muted)}
+.who b{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--green);color:#0b1408;font-weight:800;padding:12px 18px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.mode{font-size:11px;color:var(--amber);text-align:center;margin-top:18px}
+.tally{font-size:13px;color:var(--muted);margin-top:8px}
+/* reveal */
+.reveal{text-align:center}
+.reveal .big{font-family:"Special Elite",monospace;font-size:64px;color:var(--green);margin:30px 0}
+.place{background:var(--paper);color:var(--paperInk);border-radius:6px;padding:14px;margin:0 0 12px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.35);transform:rotate(-.6deg);animation:drop .6s ease both}
+.place:nth-child(even){transform:rotate(.7deg)}
+.place .n{font-family:"Special Elite",monospace;font-size:13px;color:#8a1a1a;letter-spacing:.1em}
+.place .name{font-size:24px;font-weight:800}
+.place .th{font-size:13px;opacity:.75}
+.place .pts{font-family:"Special Elite",monospace;font-size:20px;float:right;margin-top:-30px}
+.place.win{background:#fff3b0;border:3px solid #c9a227}
+.place.win .n{color:#8a6a00}
+.award{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:10px 0;font-size:15px}
+.award b{color:var(--green)}
+.dots button.pop{animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.18)}}
+.card.sent{position:relative;overflow:hidden}
+.seal{position:absolute;right:10px;top:14px;border:3px solid var(--red);color:var(--red);font-family:"Special Elite",monospace;padding:2px 10px;transform:rotate(12deg);opacity:.85;letter-spacing:.1em}
+.ov{position:fixed;inset:0;background:rgba(5,7,4,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9;flex-direction:column;transition:opacity .4s}
+.ov.out{opacity:0}
+.ovbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:420px;text-align:center}
+.ovsum{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;font-size:14px;color:var(--muted);text-align:left}
+.ovsum b{color:var(--green)}
+.slam{font-family:"Special Elite",monospace;font-size:46px;color:var(--red);border:6px solid var(--red);padding:6px 18px;transform:rotate(-12deg);animation:slam .45s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 18px rgba(255,59,59,.4)}
+.slamsub{margin-top:28px;color:var(--ink);font-weight:600;animation:drop .5s .35s both}
+@keyframes slam{0%{transform:rotate(-12deg) scale(3.2);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-20px) rotate(-6deg)}to{opacity:1}}
+.hat{font-size:54px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast">Voto guardado ✓</div>
+<script>
+/* ======================= CONFIG: edit before the night =======================
+   PLAYERS: the four names (and the theory title, optional). HOST: who can reveal the results.
+   SUPABASE: fill both to share votes between phones. Empty = test mode (votes stay on this phone). */
+var PLAYERS = [
+  { id:"luis",     name:"Luis",      theory:"" },
+  { id:"angeles",  name:"Angeles",   theory:"" },
+  { id:"doriana",  name:"Doriana",   theory:"" },
+  { id:"john",     name:"John",      theory:"" }
+];
+var HOST = "luis";
+var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";   /* e.g. https://xxxx.supabase.co */
+var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";   /* the anon / publishable key */
+var CATS = [
+  { k:"c1", t:"Convicción",      h:"¿Se lo creía de verdad?" },
+  { k:"c2", t:"Pruebas",         h:"¿Qué tan bien armó su evidencia?" },
+  { k:"c3", t:"Show",            h:"¿Cómo la contó? Drama, ritmo, te mantuvo atento" },
+  { k:"c4", t:"Me hizo dudar",   h:"Aunque sea un segundo: ¿y si es verdad?" },
+  { k:"c5", t:"Defensa",         h:"¿Cómo respondió las preguntas?" }
+];
+/* ============================================================================ */
+
+var LIVE = !!(SUPABASE_URL && SUPABASE_KEY);
+var ME = localStorage.getItem("e24_me") || "";
+(function(){ var a = (/[?&]agente=([a-z0-9]+)/.exec(location.search) || [])[1]; if (a && PLAYERS.some(function(p){ return p.id === a; })) { ME = a; localStorage.setItem("e24_me", a); history.replaceState(null, "", location.pathname); } })();
+var CUR = null;            /* presenter being voted */
+var DRAFT = {};            /* scores being edited */
+var VOTES = [];            /* all votes: {voter, presenter, c1..c5} */
+var REVEALED = false;
+var $app = document.getElementById("app");
+function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+function toast(t){ var e = document.getElementById("toast"); e.textContent = t; e.classList.add("show"); setTimeout(function(){ e.classList.remove("show"); }, 1600); }
+
+/* ---------- storage: Supabase REST (no library) or this phone ---------- */
+function api(path, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({ apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY, "Content-Type":"application/json" }, opt.headers || {});
+  return fetch(SUPABASE_URL + "/rest/v1/" + path, opt).then(function(r){ if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); });
+}
+function load(){
+  if (!LIVE) {
+    VOTES = JSON.parse(localStorage.getItem("e24_votes") || "[]");
+    REVEALED = localStorage.getItem("e24_reveal") === "1";
+    return Promise.resolve();
+  }
+  return Promise.all([api("e24_votes?select=*"), api("e24_state?key=eq.reveal&select=value")]).then(function(r){
+    VOTES = r[0] || []; REVEALED = !!(r[1] && r[1][0] && r[1][0].value === true);
+  });
+}
+function saveVote(v){
+  if (!LIVE) {
+    VOTES = VOTES.filter(function(x){ return !(x.voter === v.voter && x.presenter === v.presenter); }).concat([v]);
+    localStorage.setItem("e24_votes", JSON.stringify(VOTES));
+    return Promise.resolve();
+  }
+  return api("e24_votes", { method:"POST", headers:{ Prefer:"return=minimal" }, body:JSON.stringify(v) }).catch(function(e){ if (String(e.message) !== "409") throw e; }).then(load);
+}
+function setReveal(on){
+  if (!LIVE) { localStorage.setItem("e24_reveal", on ? "1" : "0"); REVEALED = on; return Promise.resolve(); }
+  return api("e24_state?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify({ key:"reveal", value:on }) }).then(load);
+}
+function resetAll(){
+  if (!LIVE) { localStorage.removeItem("e24_votes"); localStorage.removeItem("e24_reveal"); VOTES = []; REVEALED = false; return Promise.resolve(); }
+  return api("e24_votes?voter=neq.__none__", { method:"DELETE", headers:{ Prefer:"return=minimal" } }).then(function(){ return setReveal(false); });
+}
+function myVote(pid){ return VOTES.filter(function(v){ return v.voter === ME && v.presenter === pid; })[0]; }
+
+/* ---------- screens ---------- */
+function header(){
+  return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1>Noche de Teorías</h1>';
+}
+function screenPickMe(){
+  $app.innerHTML = header() + '<p class="sub">¿Quién eres? Elige tu nombre (solo la primera vez).</p><div class="grid">' +
+    PLAYERS.map(function(p){ return '<button class="pick" data-me="' + p.id + '">' + esc(p.name) + '</button>'; }).join("") + '</div>' + modeNote();
+  $app.querySelectorAll("[data-me]").forEach(function(b){ b.onclick = function(){ ME = b.dataset.me; localStorage.setItem("e24_me", ME); CUR = null; render(); }; });
+}
+function screenVote(){
+  var others = PLAYERS;
+  var votedN = others.filter(function(p){ return myVote(p.id); }).length;
+  var h = header() + '<div class="row"><p class="who">Agente: <b>' + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar</button></div>';
+  h += '<div class="card"><h2>¿Quién está exponiendo?</h2><div class="grid">' + others.map(function(p){
+    var done = myVote(p.id);
+    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '">' + esc(p.name) + (p.id === ME ? " (tú)" : "") + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
+  }).join("") + '</div><p class="tally">Enviaste ' + votedN + ' de ' + others.length + ' votos. Nadie ve tus votos.</p></div>';
+  if (CUR && myVote(CUR)) {
+    var mv = myVote(CUR);
+    h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2>Tu voto para ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Enviado. Ya no se puede cambiar.</p></div>';
+  } else if (CUR) {
+    h += '<div class="card"><h2>Califica a ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números todas las veces que quieras hasta enviar.</p>' + CATS.map(function(c){
+      return '<div class="cat"><b>' + c.t + '</b><span>' + c.h + '</span><div class="dots">' +
+        [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
+    }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Enviar voto</button></div>';
+  }
+  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * PLAYERS.length) + '</p><button class="danger" id="reveal">Revelar resultados</button></div>';
+  h += modeNote();
+  $app.innerHTML = h;
+  document.getElementById("chgMe").onclick = function(){ localStorage.removeItem("e24_me"); ME = ""; CUR = null; render(); };
+  $app.querySelectorAll("[data-p]").forEach(function(b){ b.onclick = function(){
+    CUR = b.dataset.p; var v = myVote(CUR); DRAFT = {}; if (v) CATS.forEach(function(c){ DRAFT[c.k] = v[c.k]; }); render();
+  }; });
+  $app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ DRAFT[b.dataset.c] = +b.dataset.n; render(); var nb = $app.querySelector('[data-c="' + b.dataset.c + '"][data-n="' + b.dataset.n + '"]'); if (nb) nb.classList.add("pop"); }; });
+  var sv = document.getElementById("save");
+  if (sv) sv.onclick = function(){ confirmSend(); };
+  var rv = document.getElementById("reveal");
+  if (rv) rv.onclick = function(){ setReveal(true).then(render); };
+}
+/* ---------- the reveal: same on every phone ---------- */
+function scores(){
+  return PLAYERS.map(function(p){
+    var vs = VOTES.filter(function(v){ return v.presenter === p.id; });
+    var cat = {}; CATS.forEach(function(c){ cat[c.k] = vs.length ? vs.reduce(function(a, v){ return a + v[c.k]; }, 0) / vs.length : 0; });
+    var total = vs.reduce(function(a, v){ return a + CATS.reduce(function(b, c){ return b + v[c.k]; }, 0); }, 0);
+    return { p:p, total:total, n:vs.length, cat:cat };
+  }).sort(function(a, b){ return b.total - a.total; });
+}
+var REVEAL_T = null;
+function screenReveal(){
+  if (REVEAL_T) return;
+  var S = scores(), steps = [];
+  steps.push('<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>Los resultados</h1><div class="big" id="cd">3</div></div>');
+  $app.innerHTML = steps[0];
+  var k = 3, cd = document.getElementById("cd");
+  REVEAL_T = setInterval(function(){
+    k--; if (k > 0) { cd.textContent = k; return; }
+    clearInterval(REVEAL_T);
+    var list = S.slice().reverse(), html = '<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>Los resultados</h1></div><div id="places"></div><div id="awards"></div>';
+    $app.innerHTML = html;
+    var box = document.getElementById("places"), i = 0;
+    var next = function(){
+      if (i >= list.length) { showAwards(S); return; }
+      var s = list[i], place = list.length - i, win = place === 1;
+      var d = document.createElement("div"); d.className = "place" + (win ? " win" : "");
+      d.innerHTML = '<div class="n">' + (win ? "★ VERDAD OFICIAL 2026" : "PUESTO " + place) + '</div><div class="name">' + esc(s.p.name) + '</div>' + (s.p.theory ? '<div class="th">' + esc(s.p.theory) + '</div>' : "") + '<div class="pts">' + s.total + ' pts</div>';
+      box.insertBefore(d, box.firstChild);
+      if (win) { var hat = document.createElement("div"); hat.className = "hat"; hat.style.textAlign = "center"; hat.textContent = "🛸"; box.insertBefore(hat, box.firstChild); }
+      i++; setTimeout(next, win ? 1200 : 2600);
+    };
+    setTimeout(next, 600);
+  }, 1000);
+}
+function showAwards(S){
+  var names = { c1:"El más convincente", c2:"Las mejores pruebas", c3:"El mejor show", c4:"Me dejó pensando", c5:"La mejor defensa" };
+  var h = '<div class="card" style="margin-top:18px"><h2>Premios especiales</h2>' + CATS.map(function(c){
+    var best = S.slice().sort(function(a, b){ return b.cat[c.k] - a.cat[c.k]; })[0];
+    return '<div class="award"><span>' + names[c.k] + '</span><b>' + esc(best.p.name) + '</b></div>';
+  }).join("") + '</div>';
+  if (ME === HOST) h += '<button class="ghost" id="hide">Ocultar resultados (volver a votar)</button> <button class="ghost" id="wipe">Borrar todos los votos</button>';
+  document.getElementById("awards").innerHTML = h;
+  var hd = document.getElementById("hide"); if (hd) hd.onclick = function(){ setReveal(false).then(function(){ REVEAL_T = null; render(); }); };
+  var wp = document.getElementById("wipe"); if (wp) wp.onclick = function(){ if (confirmWipe()) resetAll().then(function(){ REVEAL_T = null; render(); }); };
+}
+/* "are you sure?" inside the page, then the stamp comes down on the card */
+function confirmSend(){
+  var who = P(CUR).name, ov = document.createElement("div"); ov.className = "ov";
+  ov.innerHTML = '<div class="ovbox"><div class="stamp">CONFIRMAR</div><h2>¿Enviar tu voto para ' + esc(who) + '?</h2><div class="ovsum">' + CATS.map(function(c){ return '<span>' + c.t + ' <b>' + DRAFT[c.k] + '</b></span>'; }).join("") + '</div><p class="tally">Una vez enviado no se puede cambiar.</p><button class="primary" id="ovGo">Enviar</button><button class="ghost" id="ovNo">Revisar otra vez</button></div>';
+  document.body.appendChild(ov);
+  document.getElementById("ovNo").onclick = function(){ ov.remove(); };
+  document.getElementById("ovGo").onclick = function(){
+    var go = document.getElementById("ovGo"); go.disabled = true; go.textContent = "Enviando...";
+    var v = { voter:ME, presenter:CUR }; CATS.forEach(function(c){ v[c.k] = DRAFT[c.k]; });
+    saveVote(v).then(function(){
+      ov.innerHTML = '<div class="slam">CLASIFICADO</div><div class="slamsub">Voto para ' + esc(who) + ' enviado</div>';
+      if (navigator.vibrate) navigator.vibrate([30, 40, 80]);
+      setTimeout(function(){ ov.classList.add("out"); }, 1700);
+      setTimeout(function(){ ov.remove(); DRAFT = {}; render(); }, 2100);
+    }).catch(function(){ go.disabled = false; go.textContent = "Enviar"; toast("No se pudo enviar, intenta de nuevo"); });
+  };
+}
+function confirmWipe(){ return window.confirm("¿Borrar todos los votos? Esto no se puede deshacer."); }
+function modeNote(){ return LIVE ? "" : '<p class="mode">Modo prueba: los votos se guardan solo en este teléfono. Cambia de nombre para votar como otra persona.</p>'; }
+
+function render(){
+  if (!ME || !P(ME)) return screenPickMe();
+  if (REVEALED) return screenReveal();
+  REVEAL_T = null;
+  screenVote();
+}
+/* everyone's phone checks every few seconds whether the director revealed the results */
+load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
+setInterval(function(){ if (REVEALED) return; load().then(function(){ if (REVEALED) render(); }).catch(function(){}); }, 4000);
+</script>
+</body>
+</html>
