@@ -191,12 +191,12 @@ function screenPickMe(){
   $app.querySelectorAll("[data-me]").forEach(function(b){ b.onclick = function(){ ME = b.dataset.me; localStorage.setItem("e24_me", ME); CUR = null; render(); }; });
 }
 function screenVote(){
-  var others = PLAYERS;
+  var others = PLAYERS.filter(function(p){ return p.id !== ME; });   /* nobody votes for themselves */
   var votedN = others.filter(function(p){ return myVote(p.id); }).length;
   var h = header() + '<div class="row"><p class="who">Agente: <b>' + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar</button></div>';
   h += '<div class="card"><h2>¿Quién está exponiendo?</h2><div class="grid">' + others.map(function(p){
     var done = myVote(p.id);
-    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '">' + esc(p.name) + (p.id === ME ? " (tú)" : "") + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
+    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '">' + esc(p.name) + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
   }).join("") + '</div><p class="tally">Enviaste ' + votedN + ' de ' + others.length + ' votos. Nadie ve tus votos.</p></div>';
   if (CUR && myVote(CUR)) {
     var mv = myVote(CUR);
@@ -207,7 +207,7 @@ function screenVote(){
         [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
     }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Enviar voto</button></div>';
   }
-  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * PLAYERS.length) + '</p>' + (VOTES.length >= PLAYERS.length * PLAYERS.length ? '<button class="danger" id="reveal">Revelar resultados</button>' : '<p class="tally">El botón para revelar aparece cuando lleguen los ' + (PLAYERS.length * PLAYERS.length) + ' votos.</p>') + '</div>';
+  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * (PLAYERS.length - 1)) + '</p>' + (VOTES.length >= PLAYERS.length * (PLAYERS.length - 1) ? '<button class="danger" id="reveal">Revelar resultados</button>' : '<p class="tally">El botón para revelar aparece cuando lleguen los ' + (PLAYERS.length * (PLAYERS.length - 1)) + ' votos.</p>') + '</div>';
   h += modeNote();
   $app.innerHTML = h;
   document.getElementById("chgMe").onclick = function(){ localStorage.removeItem("e24_me"); ME = ""; CUR = null; render(); };
