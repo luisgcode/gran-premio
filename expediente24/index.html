@@ -117,7 +117,7 @@ h1.glitch{position:relative;animation:glitch 6s infinite}
 <body>
 <div id="sky"></div>
 <div class="wrap" id="app"></div>
-<div class="toast" id="toast">Voto guardado ✓</div>
+<div class="toast" id="toast">Informe transmitido ✓</div>
 <script src="avatars.js"></script>
 <script>
 /* ======================= CONFIG: edit before the night =======================
@@ -135,11 +135,11 @@ var HOST = "luis";
 var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";   /* e.g. https://xxxx.supabase.co */
 var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";   /* the anon / publishable key */
 var CATS = [
-  { k:"c1", t:"Convicción",      h:"¿Se lo creía de verdad?" },
-  { k:"c2", t:"Pruebas",         h:"¿Qué tan bien armó su evidencia?" },
-  { k:"c3", t:"Show",            h:"¿Cómo la contó? Drama, ritmo, te mantuvo atento" },
-  { k:"c4", t:"Me hizo dudar",   h:"Aunque sea un segundo: ¿y si es verdad?" },
-  { k:"c5", t:"Defensa",         h:"¿Cómo respondió las preguntas?" }
+  { k:"c1", t:"Fe ciega",        h:"¿Se lo cree hasta los huesos o es un agente encubierto?" },
+  { k:"c2", t:"Evidencia",       h:"Fotos borrosas, documentos filtrados, hilo rojo: ¿qué tan sólido es el expediente?" },
+  { k:"c3", t:"Puesta en escena", h:"Drama, ritmo y suspenso: ¿te tuvo pegado a la silla?" },
+  { k:"c4", t:"Me hizo dudar",   h:"Aunque sea un segundo pensaste: ¿y si es verdad y nos lo ocultan?" },
+  { k:"c5", t:"Contrainterrogatorio", h:"¿Cómo resistió las preguntas de los escépticos?" }
 ];
 /* ============================================================================ */
 
@@ -196,28 +196,28 @@ function header(){
   return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1 class="glitch">Noche de Teorías</h1>';
 }
 function screenPickMe(){
-  $app.innerHTML = header() + '<p class="sub">¿Quién eres? Elige tu nombre (solo la primera vez).</p><div class="grid">' +
+  $app.innerHTML = header() + '<p class="sub">Identifícate, agente: elige tu nombre (solo la primera vez). Nadie te está mirando... creemos.</p><div class="grid">' +
     PLAYERS.map(function(p){ return '<button class="pick me" data-me="' + p.id + '">' + A(p.id, "big") + '<span>' + esc(p.name) + '</span></button>'; }).join("") + '</div>' + modeNote();
   $app.querySelectorAll("[data-me]").forEach(function(b){ b.onclick = function(){ ME = b.dataset.me; WELCOME = true; localStorage.setItem("e24_me", ME); CUR = null; render(); }; });
 }
 function screenVote(){
   var others = PLAYERS.filter(function(p){ return p.id !== ME; });   /* nobody votes for themselves */
   var votedN = others.filter(function(p){ return myVote(p.id); }).length;
-  var h = header() + '<div class="row"><p class="who">Agente: <b class="ia">' + A(ME, "sm") + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar</button></div>';
-  h += '<div class="card"><h2>¿Quién está exponiendo?</h2><div class="grid">' + others.map(function(p){
+  var h = header() + '<div class="row"><p class="who">Agente: <b class="ia">' + A(ME, "sm") + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar identidad</button></div>';
+  h += '<div class="card"><h2>¿Quién está revelando la verdad?</h2><div class="grid">' + others.map(function(p){
     var done = myVote(p.id);
-    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span>' + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
-  }).join("") + '</div><p class="tally">Enviaste ' + votedN + ' de ' + others.length + ' votos. Nadie ve tus votos.</p></div>';
+    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span>' + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 archivado</span>' : "") + '</button>';
+  }).join("") + '</div><p class="tally">Informes enviados: ' + votedN + ' de ' + others.length + '. Canal cifrado: nadie ve tus votos.</p></div>';
   if (CUR && myVote(CUR)) {
     var mv = myVote(CUR);
-    h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2 class="ia">' + A(CUR, "sm") + 'Tu voto para ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Enviado. Ya no se puede cambiar.</p></div>';
+    h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2 class="ia">' + A(CUR, "sm") + 'Tu informe sobre ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Archivado en la bóveda. Ya no se puede alterar.</p></div>';
   } else if (CUR) {
-    h += '<div class="card"><h2 class="ia">' + A(CUR, "sm") + 'Califica a ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números todas las veces que quieras hasta enviar.</p>' + CATS.map(function(c){
+    h += '<div class="card"><h2 class="ia">' + A(CUR, "sm") + 'Evalúa el testimonio de ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números hasta transmitir. Después el expediente queda sellado.</p>' + CATS.map(function(c){
       return '<div class="cat"><b>' + c.t + '</b><span>' + c.h + '</span><div class="dots">' +
         [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
-    }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Enviar voto</button></div>';
+    }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Transmitir informe</button></div>';
   }
-  if (ME === HOST) h += '<div class="card"><h2>Panel del Director</h2><p class="sub" style="margin:0 0 12px">Cuando todos hayan votado las ' + PLAYERS.length + ' exposiciones, revela los resultados en todos los teléfonos.</p><p class="tally">Votos enviados: ' + VOTES.length + ' de ' + (PLAYERS.length * (PLAYERS.length - 1)) + '</p>' + (VOTES.length >= PLAYERS.length * (PLAYERS.length - 1) ? '<button class="danger" id="reveal">Revelar resultados</button>' : '<p class="tally">El botón para revelar aparece cuando lleguen los ' + (PLAYERS.length * (PLAYERS.length - 1)) + ' votos.</p>') + '</div>';
+  if (ME === HOST) h += '<div class="card"><h2>Centro de Mando</h2><p class="sub" style="margin:0 0 12px">Cuando lleguen los informes de las ' + PLAYERS.length + ' teorías, desclasifica la verdad en todos los teléfonos.</p><p class="tally">Informes recibidos: ' + VOTES.length + ' de ' + (PLAYERS.length * (PLAYERS.length - 1)) + '</p>' + (VOTES.length >= PLAYERS.length * (PLAYERS.length - 1) ? '<button class="danger" id="reveal">Desclasificar la verdad</button>' : '<p class="tally">El botón para desclasificar aparece cuando lleguen los ' + (PLAYERS.length * (PLAYERS.length - 1)) + ' informes.</p>') + '</div>';
   h += modeNote();
   $app.innerHTML = h;
   document.getElementById("chgMe").onclick = function(){ localStorage.removeItem("e24_me"); ME = ""; CUR = null; render(); };
@@ -229,7 +229,7 @@ function screenVote(){
   if (sv) sv.onclick = function(){ confirmSend(); };
   var rv = document.getElementById("reveal");
   if (rv) rv.onclick = function(){
-    if (!window.confirm("¿Revelar los resultados en todos los teléfonos?")) return;
+    if (!window.confirm("¿Desclasificar la verdad en todos los teléfonos? Ya no habrá secretos.")) return;
     setReveal(true).then(render);
   };
 }
@@ -246,20 +246,20 @@ var REVEAL_T = null;
 function screenReveal(){
   if (REVEAL_T) return;
   var S = scores(), steps = [];
-  steps.push('<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>Los resultados</h1><div class="big" id="cd">3</div></div>');
+  steps.push('<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>La verdad revelada</h1><div class="big" id="cd">3</div></div>');
   $app.innerHTML = steps[0];
   var k = 3, cd = document.getElementById("cd");
   REVEAL_T = setInterval(function(){
     k--; if (k > 0) { cd.textContent = k; return; }
     clearInterval(REVEAL_T);
-    var list = S.slice().reverse(), html = '<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>Los resultados</h1></div><div id="places"></div><div id="awards"></div>';
+    var list = S.slice().reverse(), html = '<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>La verdad revelada</h1></div><div id="places"></div><div id="awards"></div>';
     $app.innerHTML = html;
     var box = document.getElementById("places"), i = 0;
     var next = function(){
       if (i >= list.length) { showAwards(S); return; }
       var s = list[i], place = list.length - i, win = place === 1;
       var d = document.createElement("div"); d.className = "place" + (win ? " win" : "");
-      d.innerHTML = '<div class="n">' + (win ? "★ VERDAD OFICIAL 2026" : "PUESTO " + place) + '</div><div class="name ia">' + A(s.p.id, "lg") + esc(s.p.name) + '</div>' + (s.p.theory ? '<div class="th">' + esc(s.p.theory) + '</div>' : "") + '<div class="pts">' + s.total + ' pts</div>';
+      d.innerHTML = '<div class="n">' + (win ? "★ VERDAD OFICIAL 2026" : "EXPEDIENTE #" + place) + '</div><div class="name ia">' + A(s.p.id, "lg") + esc(s.p.name) + '</div>' + (s.p.theory ? '<div class="th">' + esc(s.p.theory) + '</div>' : "") + '<div class="pts">' + s.total + ' pts</div>';
       box.insertBefore(d, box.firstChild);
       if (win) { var hat = document.createElement("div"); hat.className = "hat"; hat.style.textAlign = "center"; hat.textContent = "🛸"; box.insertBefore(hat, box.firstChild); }
       i++; setTimeout(next, win ? 1200 : 2600);
@@ -268,19 +268,19 @@ function screenReveal(){
   }, 1000);
 }
 function showAwards(S){
-  var names = { c1:"El más convincente", c2:"Las mejores pruebas", c3:"El mejor show", c4:"Me dejó pensando", c5:"La mejor defensa" };
-  var h = '<div class="card" style="margin-top:18px"><h2>Premios especiales</h2>' + CATS.map(function(c){
+  var names = { c1:"Creyente supremo", c2:"Mejor evidencia filtrada", c3:"Mejor puesta en escena", c4:"Nos hizo dudar de todo", c5:"Inquebrantable ante escépticos" };
+  var h = '<div class="card" style="margin-top:18px"><h2>Condecoraciones secretas</h2>' + CATS.map(function(c){
     var best = S.slice().sort(function(a, b){ return b.cat[c.k] - a.cat[c.k]; })[0];
     return '<div class="award"><span>' + names[c.k] + '</span><b class="ia">' + A(best.p.id, "sm") + esc(best.p.name) + '</b></div>';
   }).join("") + '</div>';
   /* the files are declassified: who gave what to whom, to start the arguments */
-  h += '<div class="card"><div class="stamp">ARCHIVO DESCLASIFICADO</div><h2>¿Quién le dio qué?</h2>' + S.map(function(sc){
+  h += '<div class="card"><div class="stamp">ARCHIVO DESCLASIFICADO</div><h2>Los archivos filtrados: ¿quién votó qué?</h2>' + S.map(function(sc){
     var vs = VOTES.filter(function(v){ return v.presenter === sc.p.id; }).sort(function(a, b){ return tot(b) - tot(a); });
     return '<div class="dossier"><div class="dname"><b class="ia">' + A(sc.p.id, "sm") + esc(sc.p.name) + '</b>' + ' <span>' + sc.total + ' pts</span></div>' + vs.map(function(v){
       return '<div class="drow"><b>' + A(v.voter, "xs") + esc(P(v.voter) ? P(v.voter).name : v.voter) + (v.voter === v.presenter ? ' <i>(a sí mismo)</i>' : '') + '</b><span class="dnums">' + CATS.map(function(c){ return '<em title="' + c.t + '">' + v[c.k] + '</em>'; }).join("") + '</span><strong>' + tot(v) + '</strong></div>';
     }).join("") + '</div>';
-  }).join("") + '<p class="tally">Orden de los números: ' + CATS.map(function(c){ return c.t; }).join(" · ") + '</p></div>';
-  if (ME === HOST) h += '<button class="ghost" id="hide">Ocultar resultados (volver a votar)</button> <button class="ghost" id="wipe">Borrar todos los votos</button>';
+  }).join("") + '<p class="tally">Orden de los códigos: ' + CATS.map(function(c){ return c.t; }).join(" · ") + '</p></div>';
+  if (ME === HOST) h += '<button class="ghost" id="hide">Volver a clasificar (ocultar resultados)</button> <button class="ghost" id="wipe">Destruir todos los informes</button>';
   document.getElementById("awards").innerHTML = h;
   var hd = document.getElementById("hide"); if (hd) hd.onclick = function(){ setReveal(false).then(function(){ REVEAL_T = null; render(); }); };
   var wp = document.getElementById("wipe"); if (wp) wp.onclick = function(){ if (confirmWipe()) resetAll().then(function(){ REVEAL_T = null; render(); }); };
@@ -288,23 +288,23 @@ function showAwards(S){
 /* "are you sure?" inside the page, then the stamp comes down on the card */
 function confirmSend(){
   var who = P(CUR).name, ov = document.createElement("div"); ov.className = "ov";
-  ov.innerHTML = '<div class="ovbox"><div class="stamp">CONFIRMAR</div><h2>¿Enviar tu voto para ' + esc(who) + '?</h2><div class="ovsum">' + CATS.map(function(c){ return '<span>' + c.t + ' <b>' + DRAFT[c.k] + '</b></span>'; }).join("") + '</div><p class="tally">Una vez enviado no se puede cambiar.</p><button class="primary" id="ovGo">Enviar</button><button class="ghost" id="ovNo">Revisar otra vez</button></div>';
+  ov.innerHTML = '<div class="ovbox"><div class="stamp">ÚLTIMA OPORTUNIDAD</div><h2>¿Transmitir tu informe sobre ' + esc(who) + '?</h2><div class="ovsum">' + CATS.map(function(c){ return '<span>' + c.t + ' <b>' + DRAFT[c.k] + '</b></span>'; }).join("") + '</div><p class="tally">Una vez transmitido, el expediente queda sellado para siempre.</p><button class="primary" id="ovGo">Transmitir</button><button class="ghost" id="ovNo">Revisar el expediente</button></div>';
   document.body.appendChild(ov);
   document.getElementById("ovNo").onclick = function(){ ov.remove(); };
   document.getElementById("ovGo").onclick = function(){
-    var go = document.getElementById("ovGo"); go.disabled = true; go.textContent = "Enviando...";
+    var go = document.getElementById("ovGo"); go.disabled = true; go.textContent = "Transmitiendo por canal seguro...";
     var v = { voter:ME, presenter:CUR }; CATS.forEach(function(c){ v[c.k] = DRAFT[c.k]; });
     saveVote(v).then(function(){
-      ov.innerHTML = '<div class="slam">CLASIFICADO</div><div class="slamsub">Voto para ' + esc(who) + ' enviado</div>';
+      ov.innerHTML = '<div class="slam">CLASIFICADO</div><div class="slamsub">Informe sobre ' + esc(who) + ' transmitido</div>';
       if (navigator.vibrate) navigator.vibrate([30, 40, 80]);
       setTimeout(abduct, 900);
       setTimeout(function(){ ov.classList.add("out"); }, 1700);
       setTimeout(function(){ ov.remove(); DRAFT = {}; render(); }, 2100);
-    }).catch(function(){ go.disabled = false; go.textContent = "Enviar"; toast("No se pudo enviar, intenta de nuevo"); });
+    }).catch(function(){ go.disabled = false; go.textContent = "Transmitir"; toast("Interferencia en la señal. Intenta de nuevo"); });
   };
 }
 function tot(v){ return CATS.reduce(function(a, c){ return a + v[c.k]; }, 0); }
-function confirmWipe(){ return window.confirm("¿Borrar todos los votos? Esto no se puede deshacer."); }
+function confirmWipe(){ return window.confirm("¿Destruir todos los informes? No quedará rastro y no se puede deshacer."); }
 function modeNote(){ return LIVE ? "" : '<p class="mode">Modo prueba: los votos se guardan solo en este teléfono. Cambia de nombre para votar como otra persona.</p>'; }
 
 function render(){
@@ -315,7 +315,7 @@ function render(){
   screenVote();
 }
 function screenWelcome(){
-  $app.innerHTML = header() + '<div class="card hello"><div class="stamp">IDENTIDAD CONFIRMADA</div>' + A(ME, "hero") + '<div class="hname">Agente ' + esc(P(ME).name) + '</div><p class="sub">Credencial verificada. Tu gorro de aluminio está listo.</p><button class="primary" id="go">Continuar</button></div>';
+  $app.innerHTML = header() + '<div class="card hello"><div class="stamp">IDENTIDAD CONFIRMADA</div>' + A(ME, "hero") + '<div class="hname">Agente ' + esc(P(ME).name) + '</div><p class="sub">Credencial verificada. Tu gorro de aluminio está listo.</p><button class="primary" id="go">Entrar a la base</button></div>';
   document.getElementById("go").onclick = function(){ WELCOME = false; render(); };
 }
 /* ---------- the animated sky ---------- */
