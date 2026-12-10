@@ -115,13 +115,15 @@ h1.glitch{position:relative;animation:glitch 6s infinite}
 <div class="toast" id="toast">Voto guardado ✓</div>
 <script>
 /* ======================= CONFIG: edit before the night =======================
-   PLAYERS: the four names (and the theory title, optional). HOST: who can reveal the results.
+   PLAYERS: the six names (and the theory title, optional). HOST: who can reveal the results.
    SUPABASE: fill both to share votes between phones. Empty = test mode (votes stay on this phone). */
 var PLAYERS = [
   { id:"luis",     name:"Luis",      theory:"" },
   { id:"angeles",  name:"Angeles",   theory:"" },
   { id:"doriana",  name:"Doriana",   theory:"" },
-  { id:"john",     name:"John",      theory:"" }
+  { id:"john",     name:"John",      theory:"" },
+  { id:"maria",    name:"Maria",     theory:"" },
+  { id:"mario",    name:"Mario",     theory:"" }
 ];
 var HOST = "luis";
 var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";   /* e.g. https://xxxx.supabase.co */
