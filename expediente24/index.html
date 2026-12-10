@@ -252,7 +252,7 @@ function screenReveal(){
   REVEAL_T = setInterval(function(){
     k--; if (k > 0) { cd.textContent = k; return; }
     clearInterval(REVEAL_T);
-    var list = S.slice().reverse(), html = '<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>La verdad revelada</h1></div><div id="places"></div><div id="awards"></div>';
+    var list = S.slice(0, 3).reverse(),   /* podium only: 3rd, then 2nd, then the winner */ html = '<div class="reveal"><div class="stamp">DESCLASIFICADO</div><h1>La verdad revelada</h1></div><div id="places"></div><div id="awards"></div>';
     $app.innerHTML = html;
     var box = document.getElementById("places"), i = 0;
     var next = function(){
