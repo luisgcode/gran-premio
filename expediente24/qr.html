@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Expediente 24 · Credenciales</title>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<script src="avatars.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* printable agent cards: one personal QR per person (it opens the app already knowing who they are) + a general one */
@@ -19,6 +20,8 @@ body{margin:0;background:#e9e4d6;font-family:Inter,sans-serif;color:#2a241a}
 .qr img,.qr canvas{display:block;width:170px;height:170px}
 .foot{font-size:11px;margin-top:8px;opacity:.75}
 .gen{background:#d7e8cf}
+.av{width:64px;height:64px;image-rendering:pixelated;border:2px solid #2a241a;border-radius:8px;margin-right:10px}
+.name{display:flex;align-items:center;justify-content:center}
 @media print{body{background:#fff}.sheet{padding:0}}
 </style>
 </head>
@@ -34,7 +37,7 @@ var CARDS = [
 var sheet = document.getElementById("sheet");
 CARDS.forEach(function(c){
   var d = document.createElement("div"); d.className = "card" + (c.id ? "" : " gen");
-  d.innerHTML = '<div class="stamp">TOP SECRET</div><div class="t">EXPEDIENTE 24 · ' + (c.id ? "CREDENCIAL DE AGENTE" : "ENTRADA") + '</div><div class="name">' + c.name + '</div><div class="qr"></div><div class="foot">' + (c.id ? "Escanea para votar. Es personal." : "Escanea y elige tu nombre.") + '</div>';
+  d.innerHTML = '<div class="stamp">TOP SECRET</div><div class="t">EXPEDIENTE 24 · ' + (c.id ? "CREDENCIAL DE AGENTE" : "ENTRADA") + '</div><div class="name">' + (c.id && window.AV ? AV.tag(c.id) : "") + c.name + '</div><div class="qr"></div><div class="foot">' + (c.id ? "Escanea para votar. Es personal." : "Escanea y elige tu nombre.") + '</div>';
   sheet.appendChild(d);
   new QRCode(d.querySelector(".qr"), { text:BASE + (c.id ? "?agente=" + c.id : ""), width:340, height:340, correctLevel:QRCode.CorrectLevel.M });
 });

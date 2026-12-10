@@ -107,12 +107,16 @@ h1.glitch{position:relative;animation:glitch 6s infinite}
 @keyframes drop{from{opacity:0;transform:translateY(-20px) rotate(-6deg)}to{opacity:1}}
 .hat{font-size:54px;animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
+.av{width:40px;height:40px;image-rendering:pixelated;border-radius:8px;vertical-align:middle;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.av.sm{width:26px;height:26px;border-radius:6px}.av.xs{width:20px;height:20px;border-radius:4px;margin-right:6px}.av.lg{width:64px;height:64px;border-radius:10px}
+.pn{display:flex;align-items:center;justify-content:center;gap:10px}.ia{display:inline-flex;align-items:center;gap:8px;font-weight:inherit}
 </style>
 </head>
 <body>
 <div id="sky"></div>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast">Voto guardado ✓</div>
+<script src="avatars.js"></script>
 <script>
 /* ======================= CONFIG: edit before the night =======================
    PLAYERS: the six names (and the theory title, optional). HOST: who can reveal the results.
@@ -184,27 +188,28 @@ function resetAll(){
 function myVote(pid){ return VOTES.filter(function(v){ return v.voter === ME && v.presenter === pid; })[0]; }
 
 /* ---------- screens ---------- */
+function A(id, c){ return window.AV ? AV.tag(id, c) : ""; }
 function header(){
   return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1 class="glitch">Noche de Teorías</h1>';
 }
 function screenPickMe(){
   $app.innerHTML = header() + '<p class="sub">¿Quién eres? Elige tu nombre (solo la primera vez).</p><div class="grid">' +
-    PLAYERS.map(function(p){ return '<button class="pick" data-me="' + p.id + '">' + esc(p.name) + '</button>'; }).join("") + '</div>' + modeNote();
+    PLAYERS.map(function(p){ return '<button class="pick" data-me="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span></button>'; }).join("") + '</div>' + modeNote();
   $app.querySelectorAll("[data-me]").forEach(function(b){ b.onclick = function(){ ME = b.dataset.me; localStorage.setItem("e24_me", ME); CUR = null; render(); }; });
 }
 function screenVote(){
   var others = PLAYERS.filter(function(p){ return p.id !== ME; });   /* nobody votes for themselves */
   var votedN = others.filter(function(p){ return myVote(p.id); }).length;
-  var h = header() + '<div class="row"><p class="who">Agente: <b>' + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar</button></div>';
+  var h = header() + '<div class="row"><p class="who">Agente: <b class="ia">' + A(ME, "sm") + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar</button></div>';
   h += '<div class="card"><h2>¿Quién está exponiendo?</h2><div class="grid">' + others.map(function(p){
     var done = myVote(p.id);
-    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '">' + esc(p.name) + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
+    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span>' + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 enviado</span>' : "") + '</button>';
   }).join("") + '</div><p class="tally">Enviaste ' + votedN + ' de ' + others.length + ' votos. Nadie ve tus votos.</p></div>';
   if (CUR && myVote(CUR)) {
     var mv = myVote(CUR);
-    h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2>Tu voto para ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Enviado. Ya no se puede cambiar.</p></div>';
+    h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2 class="ia">' + A(CUR, "sm") + 'Tu voto para ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Enviado. Ya no se puede cambiar.</p></div>';
   } else if (CUR) {
-    h += '<div class="card"><h2>Califica a ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números todas las veces que quieras hasta enviar.</p>' + CATS.map(function(c){
+    h += '<div class="card"><h2 class="ia">' + A(CUR, "sm") + 'Califica a ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números todas las veces que quieras hasta enviar.</p>' + CATS.map(function(c){
       return '<div class="cat"><b>' + c.t + '</b><span>' + c.h + '</span><div class="dots">' +
         [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
     }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Enviar voto</button></div>';
@@ -251,7 +256,7 @@ function screenReveal(){
       if (i >= list.length) { showAwards(S); return; }
       var s = list[i], place = list.length - i, win = place === 1;
       var d = document.createElement("div"); d.className = "place" + (win ? " win" : "");
-      d.innerHTML = '<div class="n">' + (win ? "★ VERDAD OFICIAL 2026" : "PUESTO " + place) + '</div><div class="name">' + esc(s.p.name) + '</div>' + (s.p.theory ? '<div class="th">' + esc(s.p.theory) + '</div>' : "") + '<div class="pts">' + s.total + ' pts</div>';
+      d.innerHTML = '<div class="n">' + (win ? "★ VERDAD OFICIAL 2026" : "PUESTO " + place) + '</div><div class="name ia">' + A(s.p.id, "lg") + esc(s.p.name) + '</div>' + (s.p.theory ? '<div class="th">' + esc(s.p.theory) + '</div>' : "") + '<div class="pts">' + s.total + ' pts</div>';
       box.insertBefore(d, box.firstChild);
       if (win) { var hat = document.createElement("div"); hat.className = "hat"; hat.style.textAlign = "center"; hat.textContent = "🛸"; box.insertBefore(hat, box.firstChild); }
       i++; setTimeout(next, win ? 1200 : 2600);
@@ -263,13 +268,13 @@ function showAwards(S){
   var names = { c1:"El más convincente", c2:"Las mejores pruebas", c3:"El mejor show", c4:"Me dejó pensando", c5:"La mejor defensa" };
   var h = '<div class="card" style="margin-top:18px"><h2>Premios especiales</h2>' + CATS.map(function(c){
     var best = S.slice().sort(function(a, b){ return b.cat[c.k] - a.cat[c.k]; })[0];
-    return '<div class="award"><span>' + names[c.k] + '</span><b>' + esc(best.p.name) + '</b></div>';
+    return '<div class="award"><span>' + names[c.k] + '</span><b class="ia">' + A(best.p.id, "sm") + esc(best.p.name) + '</b></div>';
   }).join("") + '</div>';
   /* the files are declassified: who gave what to whom, to start the arguments */
   h += '<div class="card"><div class="stamp">ARCHIVO DESCLASIFICADO</div><h2>¿Quién le dio qué?</h2>' + S.map(function(sc){
     var vs = VOTES.filter(function(v){ return v.presenter === sc.p.id; }).sort(function(a, b){ return tot(b) - tot(a); });
-    return '<div class="dossier"><div class="dname">' + esc(sc.p.name) + ' <span>' + sc.total + ' pts</span></div>' + vs.map(function(v){
-      return '<div class="drow"><b>' + esc(P(v.voter) ? P(v.voter).name : v.voter) + (v.voter === v.presenter ? ' <i>(a sí mismo)</i>' : '') + '</b><span class="dnums">' + CATS.map(function(c){ return '<em title="' + c.t + '">' + v[c.k] + '</em>'; }).join("") + '</span><strong>' + tot(v) + '</strong></div>';
+    return '<div class="dossier"><div class="dname"><b class="ia">' + A(sc.p.id, "sm") + esc(sc.p.name) + '</b>' + ' <span>' + sc.total + ' pts</span></div>' + vs.map(function(v){
+      return '<div class="drow"><b>' + A(v.voter, "xs") + esc(P(v.voter) ? P(v.voter).name : v.voter) + (v.voter === v.presenter ? ' <i>(a sí mismo)</i>' : '') + '</b><span class="dnums">' + CATS.map(function(c){ return '<em title="' + c.t + '">' + v[c.k] + '</em>'; }).join("") + '</span><strong>' + tot(v) + '</strong></div>';
     }).join("") + '</div>';
   }).join("") + '<p class="tally">Orden de los números: ' + CATS.map(function(c){ return c.t; }).join(" · ") + '</p></div>';
   if (ME === HOST) h += '<button class="ghost" id="hide">Ocultar resultados (volver a votar)</button> <button class="ghost" id="wipe">Borrar todos los votos</button>';
