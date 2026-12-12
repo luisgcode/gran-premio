@@ -334,7 +334,7 @@ const pById=id=>S.players.find(p=>p.id===id);
 const gById=id=>S.games.find(g=>g.id===id);
 /* A win is worth 1 point unless it says otherwise (UNO wins count ½ since Dec 12) */
 const pts=w=>typeof w.points==="number"?w.points:1;
-const fmtN=n=>{const i=Math.floor(n),f=Math.round((n-i)*100)/100;return f===0?String(i):f===.5?(i?i+"½":"½"):String(n).replace(".",",");};
+const fmtN=n=>Number.isInteger(n)?String(n):String(Math.round(n*100)/100).replace(".",",");
 function counts(){
   const tot={},per={};
   for(const p of S.players){tot[p.id]=0;per[p.id]={};for(const g of S.games)per[p.id][g.id]=0;}
