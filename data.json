@@ -58,7 +58,8 @@
   "games": [
     {
       "id": "uno",
-      "name": "UNO"
+      "name": "UNO",
+      "points": 0.5
     },
     {
       "id": "rummy",
@@ -150,6 +151,38 @@
       "player": "john",
       "game": "catan",
       "at": "2026-12-05T22:00:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "uno",
+      "at": "2026-12-12T19:30:00-05:00"
+    },
+    {
+      "player": "luis",
+      "game": "uno",
+      "at": "2026-12-12T19:50:00-05:00",
+      "points": 0.5
+    },
+    {
+      "player": "john",
+      "game": "uno",
+      "at": "2026-12-12T20:10:00-05:00",
+      "points": 0.5
+    },
+    {
+      "player": "john",
+      "game": "catan",
+      "at": "2026-12-12T21:00:00-05:00"
+    },
+    {
+      "player": "angeles",
+      "game": "catan",
+      "at": "2026-12-12T21:45:00-05:00"
+    },
+    {
+      "player": "angeles",
+      "game": "ticket",
+      "at": "2026-12-12T22:30:00-05:00"
     }
   ],
   "sharedLines": [

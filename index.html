@@ -332,10 +332,13 @@ function faceFX(hx,hy,hw,ht,hc,eyeY){
 const CROWN='<svg class="crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 L4 4 L9 9 L12 2 L15 9 L20 4 L22 14 Z" fill="#f6c445" stroke="#7a5a10" stroke-width="1.2"/></svg>';
 const pById=id=>S.players.find(p=>p.id===id);
 const gById=id=>S.games.find(g=>g.id===id);
+/* A win is worth 1 point unless it says otherwise (UNO wins count ½ since Dec 12) */
+const pts=w=>typeof w.points==="number"?w.points:1;
+const fmtN=n=>{const i=Math.floor(n),f=Math.round((n-i)*100)/100;return f===0?String(i):f===.5?(i?i+"½":"½"):String(n).replace(".",",");};
 function counts(){
   const tot={},per={};
   for(const p of S.players){tot[p.id]=0;per[p.id]={};for(const g of S.games)per[p.id][g.id]=0;}
-  for(const w of S.wins){if(tot[w.player]==null)continue;tot[w.player]++;if(per[w.player][w.game]!=null)per[w.player][w.game]++;}
+  for(const w of S.wins){if(tot[w.player]==null)continue;tot[w.player]+=pts(w);if(per[w.player][w.game]!=null)per[w.player][w.game]+=pts(w);}
   return {tot,per};
 }
 function ranking(){
@@ -368,17 +371,17 @@ function narratorLines(){
   const {tot,per}=counts(), order=ranking(), L=[], b=x=>`<b>${esc(x)}</b>`;
   if(!order.length||!S.wins.length)return L;
   const lead=tot[order[0].id], max=Math.max(30,Math.ceil((lead+8)/10)*10);
-  if(order.length>1&&tot[order[1].id]<lead)L.push(`🏆 ${b(order[0].name)} manda la carrera con ${lead} victorias`);
+  if(order.length>1&&tot[order[1].id]<lead)L.push(`🏆 ${b(order[0].name)} manda la carrera con ${fmtN(lead)} puntos`);
   for(let i=0;i<order.length-1;i++){const a=order[i],c=order[i+1],d=tot[a.id]-tot[c.id];
-    if(d===0&&tot[a.id]>0)L.push(`⚔️ ${b(a.name)} y ${b(c.name)} empatados con ${tot[a.id]}. ¡Esto se pone bueno!`);
-    else if(d>0&&d<=3)L.push(`👀 A ${b(c.name)} le ${d===1?"falta 1":"faltan "+d} para alcanzar a ${b(a.name)}`);}
-  const ex=gameExperts(); for(const id in ex)for(const g of ex[id])L.push(`${gameIcon(g)} ${b(pById(id).name)} manda en ${b(g.name)} con ${per[id][g.id]}`);
+    if(d===0&&tot[a.id]>0)L.push(`⚔️ ${b(a.name)} y ${b(c.name)} empatados con ${fmtN(tot[a.id])}. ¡Esto se pone bueno!`);
+    else if(d>0&&d<=3)L.push(`👀 A ${b(c.name)} le ${d===1?"falta 1":(d<=1?"falta ":"faltan ")+fmtN(d)} para alcanzar a ${b(a.name)}`);}
+  const ex=gameExperts(); for(const id in ex)for(const g of ex[id])L.push(`${gameIcon(g)} ${b(pById(id).name)} manda en ${b(g.name)} con ${fmtN(per[id][g.id])}`);
   const played=S.games.map(g=>({g,n:S.players.reduce((s,p)=>s+(per[p.id]?.[g.id]||0),0)}));
   for(const x of played){if(!x.n)L.push(`${gameIcon(x.g)} Nadie ha ganado ${b(x.g.name)} todavía. ¿Quién se atreve?`);
     else if(x.n>=3)for(const p of S.players)if(!per[p.id][x.g.id])L.push(`🤨 ${b(p.name)} lleva 0 en ${b(x.g.name)}… sospechoso`);}
   const top=played.slice().sort((a,c)=>c.n-a.n)[0]; if(top&&top.n>1)L.push(`📊 El más jugado es ${b(top.g.name)}: ${top.n} victorias repartidas`);
   const last=order[order.length-1]; if(order.length>1&&tot[last.id]<tot[order[order.length-2].id])L.push(`🐢 ${b(last.name)} va de último… ¡pero juega pues!`);
-  L.push(`🏁 A ${b(order[0].name)} le faltan ${max-lead} para la meta`);
+  L.push(`🏁 A ${b(order[0].name)} le faltan ${fmtN(max-lead)} para la meta`);
   L.push(`🧮 Van ${S.wins.length} victorias en total`);
   const n=nightStats();
   if(n.games)L.push(`🎲 Esta noche van ${n.games} ${n.games===1?"partida":"partidas"}`);
@@ -444,13 +447,13 @@ function renderRace(){
     lane.querySelector(".pos").textContent=(i+1)+"°";
     const kart=lane.querySelector(".kart"), w=tot[p.id];
     const art=lane.querySelector(".art"); const sig=p.color+"|"+(p.photo||"")+"|"+(p.headScale||1)+"|"+p.hatTop+"|"+p.hatCx+"|"+p.eyeY;if(art.dataset.c!==sig){art.innerHTML=kartSVG(p.color,(p.name||"?")[0].toUpperCase(),p.photo,p.id,p.headScale,p.hatTop,p.hatCx,p.eyeY);art.dataset.c=sig;}
-    lane.querySelector(".name").textContent=p.name; lane.querySelector(".wins").textContent=w;
+    lane.querySelector(".name").textContent=p.name; lane.querySelector(".wins").textContent=fmtN(w);
     const ex=experts[p.id]||[], bx=lane.querySelector(".badges"), bsig=ex.map(g=>g.id).join(",");
     if(bx.dataset.s!==bsig){const old=new Set((bx.dataset.s||"").split(","));
       bx.innerHTML=ex.map(g=>`<span class="badge${old.has(g.id)?"":" new"}" title="Experto en ${esc(g.name)}">${gameIcon(g)}</span>`).join("");bx.dataset.s=bsig;}
     const st=night.streak[p.id]||0; if(st>=2)lane.dataset.streak=st; else delete lane.dataset.streak;
     if(night.drought.has(p.id))lane.dataset.drought="1"; else delete lane.dataset.drought;
-    kart.setAttribute("aria-label",`${p.name}: ${w} victorias, puesto ${i+1}`+(ex.length?`, experto en ${ex.map(g=>g.name).join(", ")}`:""));
+    kart.setAttribute("aria-label",`${p.name}: ${fmtN(w)} puntos, puesto ${i+1}`+(ex.length?`, experto en ${ex.map(g=>g.name).join(", ")}`:""));
     kart.dataset.target=`calc(${w/max} * (100% - ${kartW}px))`;
     if(raceStarted)kart.style.left=kart.dataset.target;
   });
@@ -520,8 +523,8 @@ function renderGeneral(){
   const bestPer={};for(const g of S.games)bestPer[g.id]=Math.max(0,...order.map(p=>per[p.id][g.id]));
   let h=`<thead><tr><th>#</th><th class="name">Jugador</th><th>Total</th>${S.games.map(g=>`<th>${esc(g.name)}</th>`).join("")}</tr></thead><tbody>`;
   order.forEach((p,i)=>{
-    h+=`<tr><td class="num">${i+1}</td><td class="name"><span class="who"><span class="chip dot" style="background:${p.color};padding:0;border:0"></span>${esc(p.name)}</span></td><td class="total">${tot[p.id]}</td>`+
-      S.games.map(g=>{const v=per[p.id][g.id];return `<td class="${v===0?"zero":(v===bestPer[g.id]?"best":"")}">${v}</td>`}).join("")+`</tr>`;
+    h+=`<tr><td class="num">${i+1}</td><td class="name"><span class="who"><span class="chip dot" style="background:${p.color};padding:0;border:0"></span>${esc(p.name)}</span></td><td class="total">${fmtN(tot[p.id])}</td>`+
+      S.games.map(g=>{const v=per[p.id][g.id];return `<td class="${v===0?"zero":(v===bestPer[g.id]?"best":"")}">${fmtN(v)}</td>`}).join("")+`</tr>`;
   });
   $("general").innerHTML=h+"</tbody>";
 }
@@ -530,11 +533,11 @@ function renderGames(){
   const {per}=counts();
   $("games").innerHTML=S.games.map(g=>{
     const rows=S.players.map(p=>({p,v:per[p.id]?.[g.id]||0})).sort((a,b)=>b.v-a.v||a.p.name.localeCompare(b.p.name));
-    const total=rows.reduce((s,r)=>s+r.v,0), max=Math.max(1,...rows.map(r=>r.v));
+    const total=S.wins.filter(w=>w.game===g.id&&pById(w.player)).length, max=Math.max(1,...rows.map(r=>r.v));
     const leader=rows[0]&&rows[0].v>0&&(!rows[1]||rows[1].v<rows[0].v)?rows[0].p.name:null;
     return `<div class="card game"><h3>${esc(g.name)} <span class="num">${total} ${total===1?"partida":"partidas"}</span></h3>
       <div class="note" style="margin:-6px 0 6px">${leader?`${gameIcon(g)} Experto: ${esc(leader)}`:(total?"Empate arriba":"Nadie ha ganado aún")}</div>
-      ${rows.map(r=>`<div class="bar-row"><div><div class="bar-label"><span>${esc(r.p.name)}</span></div><div class="bar"><i style="width:${r.v/max*100}%;background:${r.p.color}"></i></div></div><span class="num">${r.v}</span></div>`).join("")||`<span class="note">Sin jugadores.</span>`}
+      ${rows.map(r=>`<div class="bar-row"><div><div class="bar-label"><span>${esc(r.p.name)}</span></div><div class="bar"><i style="width:${r.v/max*100}%;background:${r.p.color}"></i></div></div><span class="num">${fmtN(r.v)}</span></div>`).join("")||`<span class="note">Sin jugadores.</span>`}
     </div>`;
   }).join("");
 }
@@ -547,7 +550,7 @@ function renderHistory(){
     const k=winKey(w), del=!ADMIN?"":(S.confirmDel===k
       ?`<span class="confirm">¿Quitar? <button class="btn small" type="button" data-del="${esc(k)}">Sí</button><button class="btn ghost small" type="button" data-cancel>No</button></span>`
       :`<button class="btn ghost small" type="button" data-ask="${esc(k)}">Quitar</button>`);
-    return `<li><span><span class="who"><span class="chip dot" style="background:${p?.color||"#999"};padding:0;border:0"></span>${esc(p?.name||"Jugador borrado")}</span> ganó <b>${esc(g?.name||w.game)}</b> <span class="note">${fmtWhen(w.at)}</span></span>${del}</li>`}).join("");
+    return `<li><span><span class="who"><span class="chip dot" style="background:${p?.color||"#999"};padding:0;border:0"></span>${esc(p?.name||"Jugador borrado")}</span> ganó <b>${esc(g?.name||w.game)}</b>${pts(w)!==1?` <span class="note">(${fmtN(pts(w))} punto${pts(w)===1?"":"s"})</span>`:""} <span class="note">${fmtWhen(w.at)}</span></span>${del}</li>`}).join("");
 }
 function renderAll(){renderRace();renderGeneral();renderGames();renderHistory();renderAdmin();}
 
@@ -616,7 +619,7 @@ async function doAdd(){
   busy=true; renderAdmin(); adminMsg("");
   const n=S.qty, base=Date.now();
   try{
-    const d=await commitData(d=>{d.wins=d.wins||[];for(let i=0;i<n;i++)for(const p of ps)d.wins.push({player:p.id,game:g.id,at:nowLocalISO(new Date(base+i*1000))});},`Win${n>1||ps.length>1?"s":""}: ${ps.map(p=>p.name).join(", ")} +${n} in ${g.name}`);
+    const d=await commitData(d=>{d.wins=d.wins||[];for(let i=0;i<n;i++)for(const p of ps)d.wins.push({player:p.id,game:g.id,at:nowLocalISO(new Date(base+i*1000)),...(typeof g.points==="number"?{points:g.points}:{})});},`Win${n>1||ps.length>1?"s":""}: ${ps.map(p=>p.name).join(", ")} +${n} in ${g.name}`);
     S.pickP=[];S.pickG=null;S.qty=1; busy=false; holdUntil=Date.now()+20000; applyData(d);
     document.querySelector(".race").scrollIntoView({behavior:"smooth",block:"start"});
     adminMsg(`✓ Listo: ${names} +${n} en ${g.name}. En las otras pantallas sale en segundos.`);
@@ -707,7 +710,7 @@ function announce(ws){
   const g=gById(ws[0].game), gn=esc(g?.name||ws[0].game), {tot,per}=counts();
   const ids=[...new Set(ws.map(w=>w.player))].filter(pById), t=$("ticker"); if(!ids.length)return;
   if(ids.length===1){const p=pById(ids[0]),n=ws.length;
-    t.innerHTML=`🏁 <span><b>${esc(p.name)}</b> sumó ${n===1?"una victoria":n+" victorias"} en <b>${gn}</b>: ya lleva ${per[p.id]?.[ws[0].game]||0} en ese juego y ${tot[p.id]} en total.</span>`;}
+    t.innerHTML=`🏁 <span><b>${esc(p.name)}</b> sumó ${n===1?"una victoria":n+" victorias"} en <b>${gn}</b>: ya lleva ${fmtN(per[p.id]?.[ws[0].game]||0)} en ese juego y ${fmtN(tot[p.id])} en total.</span>`;}
   else t.innerHTML=`🏁 <span><b>${esc(joinNames(ids.map(id=>pById(id).name)))}</b> ganaron en <b>${gn}</b>.</span>`;
   t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");
   gameFX(ws[0].game,`${joinNames(ids.map(id=>pById(id).name))} +${ids.length===1?ws.length:1} en ${g?.name||ws[0].game}`,ids);
