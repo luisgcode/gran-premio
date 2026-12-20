@@ -84,6 +84,10 @@
     {
       "id": "golf",
       "name": "Golf (Netflix)"
+    },
+    {
+      "id": "azul",
+      "name": "Azul"
     }
   ],
   "wins": [
@@ -183,6 +187,26 @@
       "player": "angeles",
       "game": "ticket",
       "at": "2026-12-12T22:30:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "catan",
+      "at": "2026-12-20T19:30:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "rummy",
+      "at": "2026-12-20T20:15:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "rummy",
+      "at": "2026-12-20T20:45:00-05:00"
+    },
+    {
+      "player": "luis",
+      "game": "azul",
+      "at": "2026-12-20T21:30:00-05:00"
     }
   ],
   "sharedLines": [

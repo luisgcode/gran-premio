@@ -198,6 +198,7 @@ td.best{font-weight:700;color:var(--good)}
 .gfx-pop small{display:inline-block;margin-top:10px;font:700 clamp(16px,3.6vw,30px) var(--f-body);background:rgba(0,0,0,.72);padding:6px 16px;border-radius:999px;text-shadow:none}
 .gfx-card{width:70px;height:104px;border-radius:10px;border:5px solid #fff;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .gfx-card b{display:grid;place-items:center;width:52px;height:72px;border-radius:50%;background:#fff;transform:rotate(-30deg);font:400 20px var(--f-display)}
+.gfx-azul{width:44px;height:44px;border-radius:6px;border:3px solid rgba(255,255,255,.85);box-shadow:inset 0 0 0 5px rgba(255,255,255,.25),0 6px 12px rgba(0,0,0,.4)}
 .gfx-tile{width:46px;height:62px;border-radius:7px;background:#fdf8ea;border:1px solid #c9bfa3;box-shadow:0 4px 0 #b9ad8e,0 8px 14px rgba(0,0,0,.35);display:grid;place-items:center;font:700 30px var(--f-body)}
 .gfx-wheel{width:min(60vw,300px);aspect-ratio:1;border-radius:50%;border:8px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.5);background:conic-gradient(#e8412f 0 36deg,#f2b81f 0 72deg,#22a55b 0 108deg,#2f7de8 0 144deg,#8e4ae0 0 180deg,#e8412f 0 216deg,#f2b81f 0 252deg,#22a55b 0 288deg,#2f7de8 0 324deg,#8e4ae0 0)}
 .gfx-train{display:flex;align-items:flex-end;gap:6px;top:56vh;left:0;--u:clamp(70px,13vw,150px)}
@@ -297,7 +298,7 @@ body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(
 <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
 <script>
 const COLORS=["#e8412f","#2f7de8","#22a55b","#f2b81f","#8e4ae0","#f07a1a","#1fb8c4","#e04a9a"];
-const DEFAULT_GAMES=[{id:"uno",name:"UNO"},{id:"rummy",name:"Rummy"},{id:"ticket",name:"Ticket to Ride"},{id:"catan",name:"Catan"},{id:"monopoly",name:"Monopoly"},{id:"life",name:"Life"},{id:"golf",name:"Golf (Netflix)"}];
+const DEFAULT_GAMES=[{id:"uno",name:"UNO"},{id:"rummy",name:"Rummy"},{id:"ticket",name:"Ticket to Ride"},{id:"catan",name:"Catan"},{id:"monopoly",name:"Monopoly"},{id:"life",name:"Life"},{id:"golf",name:"Golf (Netflix)"},{id:"azul",name:"Azul"}];
 const LANE_H=64;
 const S={players:[],games:DEFAULT_GAMES,wins:[],pickP:[],pickG:null,qty:1,canWrite:null,db:null,confirmDel:null,loaded:false,initialDone:false};
 const $=id=>document.getElementById(id);
@@ -347,7 +348,7 @@ function ranking(){
 }
 
 /* Game expert: whoever alone has the most wins in a game gets that game's badge on their kart */
-const GAME_ICON={uno:"🃏",rummy:"🀄",ticket:"🚂",catan:"🐑",monopoly:"🎩",life:"🎡",golf:"⛳"};
+const GAME_ICON={uno:"🃏",rummy:"🀄",ticket:"🚂",catan:"🐑",monopoly:"🎩",life:"🎡",golf:"⛳",azul:"🟦"};
 const gameIcon=g=>GAME_ICON[g.id]||"⭐";
 function gameExperts(){
   const {per}=counts(), out={};
@@ -673,6 +674,8 @@ const UNO_C=["#e8412f","#f2b81f","#22a55b","#2f7de8"], UNO_V=["7","+2","⟲","�
 const TILE_C=["#d22","#1d5fd6","#111","#e07a10"];
 const unoCard=()=>{const c=pick(UNO_C);return gfx(`<b style="color:${c}">${pick(UNO_V)}</b>`,"gfx-card",{background:c});};
 const tile=()=>gfx(String(1+Math.floor(R()*13)),"gfx-tile",{color:pick(TILE_C)});
+const AZUL_C=["#1d5fd6","#f2b81f","#d22","#111","#7fd3e6"];
+const azulTile=()=>gfx("","gfx-azul",{background:pick(AZUL_C)});
 const GAME_FX={
   catan(sub){rain(["🐑","🐑","🐑","🐑","🌾","🧱","🪵","🪨"],46,{spin:200});popText("¡Beeee! 🐑",sub,250);},
   ticket(sub,ids){
@@ -683,6 +686,7 @@ const GAME_FX={
     anim(t,[{transform:"translateX(-100%)"},{transform:"translateX(100vw)"}],{duration:4200,easing:"linear"});
     for(let i=0;i<16;i++){const c=gfx("☁️","",{fontSize:(26+R()*26)+"px",top:"48vh",left:(i*7)+"vw"});anim(c,[{transform:"translateY(0) scale(.4)",opacity:0},{transform:"translateY(-6vh) scale(1)",opacity:.9,offset:.3},{transform:"translateY(-22vh) scale(1.8)",opacity:0}],{duration:1600,delay:700+i*200});}
     popText("¡Chu chuuu! 🚂",sub,150);},
+  azul(sub){rain([azulTile],40,{spin:180,dur:2400});popText("¡Azulejo! 🟦",sub,200);},
   uno(sub){burst(unoCard,22,"50vw","45vh",48);popText("¡UNO!",sub,100);},
   rummy(sub){rain([tile],34,{spin:240,dur:2400});popText("¡Rummy!",sub,200);},
   monopoly(sub){rain(["💵","💵","💵","💸","💰","🪙"],50,{spin:300});popText("🎩 ¡Cobra $200!",sub,200);},
@@ -773,7 +777,7 @@ async function load(){
   finally{loading=false;}
 }
 {const fxq=new URLSearchParams(location.search).get('fx');
- if(fxq==='todos'){const L=['catan','ticket','uno','rummy','monopoly','life','golf'];let i=0;const go=()=>{const g=gById(L[i%L.length]);gameFX(L[i%L.length],'Vista previa · '+(g?g.name:''),S.players.slice(0,1).map(p=>p.id));i++;};setTimeout(()=>{go();setInterval(go,5500);},1500);}
+ if(fxq==='todos'){const L=['catan','ticket','uno','rummy','monopoly','life','golf','azul'];let i=0;const go=()=>{const g=gById(L[i%L.length]);gameFX(L[i%L.length],'Vista previa · '+(g?g.name:''),S.players.slice(0,1).map(p=>p.id));i++;};setTimeout(()=>{go();setInterval(go,5500);},1500);}
  else if(fxq==='sorpresas'){const L=Object.keys(SURPRISES);let i=0;setInterval(()=>surprise(L[i++%L.length]),7000);}
  else if(fxq)setTimeout(()=>gameFX(fxq,'Vista previa'),1500);}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(renderRace,150);});
