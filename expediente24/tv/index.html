@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .typing:after{content:"▌";animation:blink .7s steps(2) infinite;margin-left:.3vh}
 .bars{margin-top:2.6vh}
 .bars i{display:block;height:2vh;background:#1b1712;margin:1vh 0;border-radius:2px}
-.big-stamp{position:absolute;right:3vh;top:4vh;border:.8vh solid var(--red);color:var(--red);font-family:"Special Elite",monospace;font-size:5.5vh;padding:.5vh 2.4vh;transform:rotate(14deg);opacity:.9;animation:slam .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+.big-stamp{position:absolute;right:4vh;top:11vh;border:.8vh solid var(--red);color:var(--red);font-family:"Special Elite",monospace;font-size:5.5vh;padding:.5vh 2.4vh;transform:rotate(14deg);opacity:.9;animation:slam .5s .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes slam{0%{transform:rotate(14deg) scale(3);opacity:0}100%{transform:rotate(14deg) scale(1);opacity:.9}}
 @keyframes drop{from{opacity:0;transform:translateY(-8vh) rotate(-8deg)}}
 .reports{margin-top:3vh;display:flex;align-items:center;gap:1.4vh;font-family:"Special Elite",monospace;font-size:2.4vh}
@@ -105,7 +105,7 @@ function screenFile(id){
     '<div class="bars"><i style="width:92%"></i><i style="width:74%"></i><i style="width:58%"></i></div>' +
     '<div class="reports"><span>INFORMES RECIBIDOS</span><span id="slots"></span></div></div></div>';
   type(document.getElementById("th"), p.theory || "Clasificada hasta que el testigo hable");
-  VOTERS = ""; Sound.sting();
+  VOTERS = null; Sound.sting();
 }
 /* who already sent a report on this person: avatars only, never the scores */
 function showVoters(id, votes){
@@ -113,7 +113,7 @@ function showVoters(id, votes){
   var key = done.slice().sort().join(","); if (key === VOTERS) return; VOTERS = key;
   var el = document.getElementById("slots"); if (!el) return;
   el.style.display = "flex"; el.style.gap = "1.2vh";
-  el.innerHTML = others.map(function(o){ return '<span class="slot">' + (done.indexOf(o.id) >= 0 ? AV.tag(o.id, "") : "") + '</span>'; }).join("") + '<span style="margin-left:1vh">' + done.length + ' / ' + others.length + '</span>';
+  el.innerHTML = others.map(function(o){ return '<span class="slot">' + (done.indexOf(o.id) >= 0 ? (PHOTOS[o.id] ? '<img src="' + PHOTOS[o.id] + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:.6vh;animation:pop .4s ease both">' : AV.tag(o.id, "")) : "") + '</span>'; }).join("") + '<span style="margin-left:1vh">' + done.length + ' / ' + others.length + '</span>';
 }
 var TT = null;
 function type(el, txt){ clearInterval(TT); var i = 0; el.textContent = ""; TT = setInterval(function(){ i++; el.textContent = txt.slice(0, i); if (i >= txt.length) { clearInterval(TT); el.classList.remove("typing"); } }, 55); }
