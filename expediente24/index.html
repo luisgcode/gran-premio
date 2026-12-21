@@ -110,6 +110,7 @@ h1.glitch{position:relative;animation:glitch 6s infinite}
 .av.sm{width:26px;height:26px;border-radius:6px}.av.xs{width:20px;height:20px;border-radius:4px;margin-right:6px}.av.lg{width:64px;height:64px;border-radius:10px}
 .hello{text-align:center;padding:26px 16px}.av.hero{display:block;width:220px;height:220px;max-width:70vw;max-height:70vw;margin:14px auto 16px;border-radius:18px;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 40px rgba(125,255,106,.25);animation:drop .6s ease both}
 .hname{font-family:"Special Elite",monospace;font-size:32px;color:var(--green);text-shadow:0 0 18px rgba(125,255,106,.35);margin:0 0 6px}
+img.av{image-rendering:auto;object-fit:cover;object-position:50% 30%}
 .pick.me{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 14px;font-size:19px}.av.big{width:96px;height:96px;border-radius:12px}
 .pn{display:flex;align-items:center;justify-content:center;gap:10px}.ia{display:inline-flex;align-items:center;gap:8px;font-weight:inherit}
 </style>
@@ -132,6 +133,8 @@ var PLAYERS = [
   { id:"mario",    name:"Mario",     theory:"" }
 ];
 var HOST = "luis";
+/* real spy photos (fotos/<id>); whoever has none keeps the pixel avatar. Same list in tv/index.html */
+var PHOTOS = { luis:"fotos/luis.jpg", angeles:"fotos/angeles.png", doriana:"fotos/doriana.png" };
 var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";   /* e.g. https://xxxx.supabase.co */
 var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";   /* the anon / publishable key */
 var CATS = [
@@ -197,7 +200,7 @@ function resetAll(){
 function myVote(pid){ return VOTES.filter(function(v){ return v.voter === ME && v.presenter === pid; })[0]; }
 
 /* ---------- screens ---------- */
-function A(id, c){ return window.AV ? AV.tag(id, c) : ""; }
+function A(id, c){ if (PHOTOS[id]) return '<img class="av' + (c ? " " + c : "") + '" src="' + PHOTOS[id] + '" alt="">'; return window.AV ? AV.tag(id, c) : ""; }
 function header(){
   return '<div class="stamp">TOP SECRET · EXPEDIENTE 24</div><h1 class="glitch">Noche de Teorías</h1>';
 }
