@@ -113,12 +113,12 @@ var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";
 var PHOTOS = { luis:"../fotos/luis.jpg", angeles:"../fotos/angeles.png", doriana:"../fotos/doriana.png", maria:"../fotos/maria.png", john:"../fotos/john.png" };
 /* the extra lines of each file: alias, danger (1-5), last sighting, what they are known for. Edit freely. */
 var DOSSIER = {
-  luis:    { alias:"Código Draco",           danger:4, seen:"Sótano con proyector, Cambridge, ON",  known:"Convertir cualquier reunión en una competencia con tabla de puntos" },
+  luis:    { alias:"Código Draco",           danger:5, seen:"Sótano con proyector, Cambridge, ON",  known:"Convertir cualquier reunión en una competencia con tabla de puntos" },
   angeles: { alias:"Boina Negra",            danger:5, seen:"Detrás de una persiana, observando",   known:"Detectar una mentira a kilómetros: 13 años de entrenamiento con el agente Luis" },
-  doriana: { alias:"La Analista",            danger:3, seen:"Oficina de análisis, nivel -2",        known:"Encontrar con su lupa el detalle que nadie más vio" },
-  maria:   { alias:"Esmeralda",              danger:4, seen:"Un pasillo oscuro, cámara en mano",    known:"Fotos que nadie sabe cuándo tomó" },
-  john:    { alias:"El Lector",              danger:3, seen:"Archivo central, detrás de un periódico", known:"Leer el periódico... y a las personas" },
-  mario:   { alias:"Línea Segura",           danger:4, seen:"Junto a un teléfono que no existe",    known:"Llamadas que oficialmente nunca ocurrieron" }
+  doriana: { alias:"La Analista",            danger:5, seen:"Oficina de análisis, nivel -2",        known:"Encontrar con su lupa el detalle que nadie más vio" },
+  maria:   { alias:"Esmeralda",              danger:5, seen:"Un pasillo oscuro, cámara en mano",    known:"Fotos que nadie sabe cuándo tomó" },
+  john:    { alias:"El Lector",              danger:5, seen:"Archivo central, detrás de un periódico", known:"Leer el periódico... y a las personas" },
+  mario:   { alias:"Línea Segura",           danger:5, seen:"Junto a un teléfono que no existe",    known:"Llamadas que oficialmente nunca ocurrieron" }
 };
 function missionCode(id){ var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9000; return "OP-" + (1000 + h) + "-" + id.slice(0, 2).toUpperCase(); }
 var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "", TIMER = null, TALK_MS = 20 * 60000, FIRED = {};
