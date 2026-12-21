@@ -87,6 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .alert{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);z-index:6;font-family:"Special Elite",monospace;font-size:9vh;color:var(--red);border:1.2vh solid var(--red);padding:1vh 5vh;background:rgba(10,0,0,.82);text-align:center;animation:slam2 .5s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 8vh rgba(255,59,59,.5)}
 .alert small{display:block;font-size:3vh;color:#fff;letter-spacing:.2em;margin-top:1vh}
 @keyframes slam2{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(3);opacity:0}100%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}
+#mute{position:fixed;right:4vw;top:7.5vh;z-index:5;font-family:"Special Elite",monospace;font-size:1.8vh;color:var(--muted);opacity:.7;display:none}
 .hint{margin-top:2.5vh;color:var(--muted);font-size:2.2vh}
 </style>
 </head>
@@ -95,6 +96,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 <div class="top"><span class="stamp">TOP SECRET · EXPEDIENTE 24</span><span class="rec">TRANSMISIÓN EN VIVO</span></div>
 <div id="stage"></div>
 <div id="clock"></div>
+<div id="mute">🔇 sonido apagado · pulsa OK en el control para activarlo</div>
 <svg id="edge"><rect id="edgeR" rx="14" ry="14"/></svg>
 <div id="vig"></div>
 <div id="fuse"><div class="burn"></div><div class="spark"></div></div>
@@ -263,7 +265,9 @@ var Sound = (function(){
     g.gain.setValueAtTime(.18, t); g.gain.linearRampToValueAtTime(0, t + 2.4); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.5);
     sting();
   }
-  return { start:start, sting:sting, alarm:alarm, over:over };
+  function resume(){ if (ctx && ctx.state !== "running") ctx.resume().then(function(){ document.getElementById("mute").style.display = "none"; }); }
+  function on(){ return !!ctx && ctx.state === "running"; }
+  return { start:start, sting:sting, alarm:alarm, over:over, resume:resume, on:on };
 })();
 
 /* ---------- quiet sky ---------- */
@@ -278,7 +282,15 @@ for (var i = 0; i < 90; i++) { var st = document.createElement("div"); st.classN
 })();
 
 /* ?auto skips the start button (no sound): handy to preview the screen */
-if (/[?&]auto/.test(location.search)) { STARTED = true; tick(); } else screenStart();
+/* No buttons on the TV: it runs by itself and follows the host's phone.
+   Browsers only allow sound after one key press or click on the page, so we try at once,
+   and if the TV blocks it, any key on the remote (or a click) turns the sound on. */
+STARTED = true; screenWait(); tick();
+Sound.start();
+function unmute(){ Sound.resume(); }
+setTimeout(function(){ if (!Sound.on()) document.getElementById("mute").style.display = "block"; }, 1500);
+["keydown", "click", "touchstart"].forEach(function(ev){ addEventListener(ev, unmute); });
+if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(function(){});
 Object.keys(PHOTOS).forEach(function(k){ new Image().src = PHOTOS[k]; });   /* preload */
 </script>
 </body>
