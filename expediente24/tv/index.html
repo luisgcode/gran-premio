@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .file{display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center;width:100%;max-width:150vh}
 .photo{position:relative;background:var(--paper);padding:2vh 2vh 6vh;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(-2.5deg);animation:drop .8s cubic-bezier(.2,1.3,.4,1) both}
 .photo canvas{display:block;width:46vh;height:46vh;image-rendering:pixelated;background:#141810}
+.photo img.real{display:block;width:52vh;height:52vh;object-fit:cover;background:#141810;filter:contrast(1.05)}
 .photo .cap{position:absolute;left:0;right:0;bottom:1.6vh;text-align:center;color:var(--paperInk);font-family:"Special Elite",monospace;font-size:2.4vh;letter-spacing:.1em}
 .clip{position:absolute;top:-2.4vh;left:50%;width:9vh;height:4vh;margin-left:-4.5vh;border:.7vh solid #8d969c;border-bottom:0;border-radius:1vh 1vh 0 0}
 .doc{background:var(--paper);color:var(--paperInk);padding:5vh 5vh 4vh;position:relative;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(.8deg);animation:drop .8s .15s cubic-bezier(.2,1.3,.4,1) both}
@@ -76,6 +77,8 @@ var PLAYERS = [
 ];
 var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";
 var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";
+/* real spy photos (fotos/<id>.jpg); whoever has none keeps the pixel avatar */
+var PHOTOS = { luis:"../fotos/luis.jpg", angeles:"../fotos/angeles.png" };
 var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "";
 function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
@@ -95,7 +98,7 @@ function screenReveal(){
 }
 function screenFile(id){
   var p = P(id), n = PLAYERS.indexOf(p) + 1;
-  $s.innerHTML = '<div class="file"><div class="photo"><div class="clip"></div>' + AV.tag(id, "") + '<div class="cap">SUJETO 24-0' + n + '</div></div>' +
+  $s.innerHTML = '<div class="file"><div class="photo"><div class="clip"></div>' + (PHOTOS[id] ? '<img class="real" src="' + PHOTOS[id] + '" alt="">' : AV.tag(id, "")) + '<div class="cap">SUJETO 24-0' + n + '</div></div>' +
     '<div class="doc"><div class="big-stamp">TESTIGO</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · NIVEL DE ACCESO: OMEGA</div><h1>' + esc(p.name) + '</h1>' +
     '<div class="lbl">TEORÍA BAJO INVESTIGACIÓN</div><div class="val typing" id="th"></div>' +
     '<div class="lbl">ESTADO</div><div class="val">Testimonio en curso</div>' +
@@ -181,7 +184,9 @@ for (var i = 0; i < 90; i++) { var st = document.createElement("div"); st.classN
   setTimeout(ufo, 9000 + Math.random() * 12000);
 })();
 
-screenStart();
+/* ?auto skips the start button (no sound): handy to preview the screen */
+if (/[?&]auto/.test(location.search)) { STARTED = true; tick(); } else screenStart();
+Object.keys(PHOTOS).forEach(function(k){ new Image().src = PHOTOS[k]; });   /* preload */
 </script>
 </body>
 </html>
