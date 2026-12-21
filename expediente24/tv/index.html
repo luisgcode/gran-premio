@@ -135,7 +135,7 @@ function screenStart(){
   b.onclick = function(){ STARTED = true; Sound.start(); SHOWN = "?"; tick(); };
 }
 function screenWait(){
-  $s.innerHTML = '<div class="center"><div class="radar"></div><h1>Esperando al próximo testigo</h1><p>Mantengan sus gorros de aluminio puestos</p></div>';
+  $s.innerHTML = '<div class="center"><div class="radar"></div><h1>Esperando al próximo agente</h1><p>Mantengan sus gorros de aluminio puestos</p></div>';
 }
 function screenReveal(){
   $s.innerHTML = '<div class="center"><div class="radar"></div><h1>La verdad ha sido desclasificada</h1><p>Miren sus teléfonos</p></div>';
@@ -143,15 +143,15 @@ function screenReveal(){
 function screenFile(id){
   var p = P(id), n = PLAYERS.indexOf(p) + 1, d = DOSSIER[id] || {};
   $s.innerHTML = '<div class="file"><div class="photo"><div class="clip"></div>' + (PHOTOS[id] ? '<img class="real" src="' + PHOTOS[id] + '" alt="">' : AV.tag(id, "")) + '<div class="cap">SUJETO 24-0' + n + '</div></div>' +
-    '<div class="doc"><div class="big-stamp">TESTIGO</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · MISIÓN ' + missionCode(id) + '</div><h1>' + esc(p.name) + '</h1>' +
+    '<div class="doc"><div class="big-stamp">EN ESCENA</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · MISIÓN ' + missionCode(id) + '</div><h1>' + esc(p.name) + '</h1>' +
     (d.alias ? '<div class="alias">alias «' + esc(d.alias) + '»</div>' : "") +
     '<div class="lbl">TEORÍA BAJO INVESTIGACIÓN</div><div class="val typing" id="th"></div>' +
     '<div class="grid2"><div><div class="lbl">NIVEL DE PELIGROSIDAD</div><div class="danger">' + [1, 2, 3, 4, 5].map(function(k){ return '<i class="' + (k <= (d.danger || 3) ? "on" : "") + '" style="animation-delay:' + (1 + k * .15) + 's"></i>'; }).join("") + '</div></div>' +
     '<div><div class="lbl">ÚLTIMO AVISTAMIENTO</div><div class="val" style="font-size:2.5vh">' + esc(d.seen || "Desconocido") + '</div></div></div>' +
     '<div class="lbl">CONOCIDO POR</div><div class="val">' + esc(d.known || "Información clasificada") + '</div>' +
-    '<div class="lbl">ESTADO</div><div class="val">Testimonio en curso · <span class="redact">borrado por orden superior</span></div>' +
+    '<div class="lbl">ESTADO</div><div class="val">Revelando la verdad · <span class="redact">borrado por orden superior</span></div>' +
     '<div class="reports"><span>INFORMES RECIBIDOS</span><span id="slots"></span></div></div></div>';
-  type(document.getElementById("th"), p.theory || "Clasificada hasta que el testigo hable");
+  type(document.getElementById("th"), p.theory || "Clasificada hasta que el agente hable");
   VOTERS = null; Sound.sting();
 }
 /* who already sent a report on this person: avatars only, never the scores */
@@ -199,7 +199,7 @@ setInterval(function(){
   $clock.style.display = $fuse.style.display = $edge.style.display = "block";
   edge(Math.max(0, Math.min(1, left / TALK_MS)), red);
   $vig.className = !paused && left > 0 && left <= 60000 ? "on" : "";
-  $clock.innerHTML = mmss(left) + '<small>' + (paused ? "EN<br>PAUSA" : left > 0 ? "TIEMPO DEL<br>TESTIGO" : "TIEMPO<br>AGOTADO") + '</small>';
+  $clock.innerHTML = mmss(left) + '<small>' + (paused ? "EN<br>PAUSA" : left > 0 ? "TIEMPO DEL<br>AGENTE" : "TIEMPO<br>AGOTADO") + '</small>';
   $clock.className = paused ? "paused" : left <= 0 ? "red done" : red ? "red" : "";
   if (paused) { if (DONE_STAMP) { DONE_STAMP.remove(); DONE_STAMP = null; } }
   $fuse.className = red ? "red" : "";
@@ -208,8 +208,8 @@ setInterval(function(){
   $fuse.querySelector(".spark").style.display = left > 0 ? "" : "none";
   if (paused) return;
   if (left > 0 && DONE_STAMP) { DONE_STAMP.remove(); DONE_STAMP = null; }
-  if (red && left > 0 && !FIRED[key + "r"]) { FIRED[key + "r"] = 1; if (left > 4.5 * 60000) { flash('ÚLTIMOS 5 MINUTOS<small>EL TESTIGO DEBE IR AL GRANO</small>', 3500); Sound.alarm(); } }
-  if (left <= 0 && !FIRED[key + "z"]) { FIRED[key + "z"] = 1; if (left > -10000) Sound.over(); DONE_STAMP = flash('TIEMPO AGOTADO<small>EL TESTIGO DEBE GUARDAR SILENCIO</small>'); }
+  if (red && left > 0 && !FIRED[key + "r"]) { FIRED[key + "r"] = 1; if (left > 4.5 * 60000) { flash('ÚLTIMOS 5 MINUTOS<small>EL AGENTE DEBE IR AL GRANO</small>', 3500); Sound.alarm(); } }
+  if (left <= 0 && !FIRED[key + "z"]) { FIRED[key + "z"] = 1; if (left > -10000) Sound.over(); DONE_STAMP = flash('TIEMPO AGOTADO<small>EL AGENTE DEBE GUARDAR SILENCIO</small>'); }
 }, 250);
 
 /* ---------- mystery soundtrack, made live in the browser (no recordings, no copyright) ---------- */

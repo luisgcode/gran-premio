@@ -239,7 +239,7 @@ function screenVote(){
     var mv = myVote(CUR);
     h += '<div class="card sent"><div class="seal">CLASIFICADO</div><h2 class="ia">' + A(CUR, "sm") + 'Tu informe sobre ' + esc(P(CUR).name) + '</h2>' + CATS.map(function(c){ return '<div class="award"><span>' + c.t + '</span><b>' + mv[c.k] + '</b></div>'; }).join("") + '<p class="tally">Archivado en la bóveda. Ya no se puede alterar.</p></div>';
   } else if (CUR) {
-    h += '<div class="card"><h2 class="ia">' + A(CUR, "sm") + 'Evalúa el testimonio de ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números hasta transmitir. Después el expediente queda sellado.</p>' + CATS.map(function(c){
+    h += '<div class="card"><h2 class="ia">' + A(CUR, "sm") + 'Evalúa la revelación de ' + esc(P(CUR).name) + '</h2><p class="tally" style="margin:-6px 0 14px">Puedes cambiar los números hasta transmitir. Después el expediente queda sellado.</p>' + CATS.map(function(c){
       return '<div class="cat"><b>' + c.t + '</b><span>' + c.h + '</span><div class="dots">' +
         [1, 2, 3, 4, 5].map(function(n){ return '<button class="' + (DRAFT[c.k] === n ? "on" : "") + '" data-c="' + c.k + '" data-n="' + n + '">' + n + '</button>'; }).join("") + '</div></div>';
     }).join("") + '<button class="primary" id="save"' + (CATS.every(function(c){ return DRAFT[c.k]; }) ? "" : " disabled") + '>Transmitir informe</button></div>';
