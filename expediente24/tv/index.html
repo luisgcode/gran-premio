@@ -36,9 +36,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .clip{position:absolute;top:-2.4vh;left:50%;width:9vh;height:4vh;margin-left:-4.5vh;border:.7vh solid #8d969c;border-bottom:0;border-radius:1vh 1vh 0 0}
 .doc{background:var(--paper);color:var(--paperInk);padding:5vh 5vh 4vh;position:relative;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(.8deg);animation:drop .8s .15s cubic-bezier(.2,1.3,.4,1) both}
 .doc .no{font-family:"Special Elite",monospace;font-size:2.4vh;color:#8a1a1a;letter-spacing:.15em}
-.doc h1{font-size:12vh;line-height:1;margin:1.5vh 0 2vh;letter-spacing:-.01em}
+.doc h1{font-size:10vh;line-height:1;margin:1.2vh 0 .4vh;letter-spacing:-.01em}
+.doc .alias{font-family:"Special Elite",monospace;font-size:2.8vh;color:#8a1a1a;margin-bottom:1vh}
+.doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 4vh}
+.danger{display:flex;gap:.6vh;margin-top:.6vh}
+.danger i{width:4.2vh;height:2.4vh;border:.25vh solid #2a241a;border-radius:.3vh}
+.danger i.on{background:#b3201e;border-color:#b3201e;animation:pop .4s ease both}
+.redact{background:#1b1712;color:transparent;border-radius:2px;padding:0 .4vh;user-select:none}
 .doc .lbl{font-family:"Special Elite",monospace;font-size:2.1vh;letter-spacing:.12em;opacity:.65;margin-top:2.2vh}
-.doc .val{font-size:3.6vh;font-weight:800;min-height:4.4vh}
+.doc .val{font-size:3.1vh;font-weight:800;min-height:3.8vh;line-height:1.25}
+.doc .lbl{margin-top:1.6vh}
 .typing:after{content:"▌";animation:blink .7s steps(2) infinite;margin-left:.3vh}
 .bars{margin-top:2.6vh}
 .bars i{display:block;height:2vh;background:#1b1712;margin:1vh 0;border-radius:2px}
@@ -79,6 +86,16 @@ var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";
 var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";
 /* real spy photos (fotos/<id>.jpg); whoever has none keeps the pixel avatar */
 var PHOTOS = { luis:"../fotos/luis.jpg", angeles:"../fotos/angeles.png", doriana:"../fotos/doriana.png", maria:"../fotos/maria.png" };
+/* the extra lines of each file: alias, danger (1-5), last sighting, what they are known for. Edit freely. */
+var DOSSIER = {
+  luis:    { alias:"Código Draco",           danger:4, seen:"Sótano con proyector, Cambridge, ON",  known:"Convertir cualquier reunión en una competencia con tabla de puntos" },
+  angeles: { alias:"Boina Negra",            danger:5, seen:"Detrás de una persiana, observando",   known:"Detectar una mentira a kilómetros: 13 años de entrenamiento con el agente Luis" },
+  doriana: { alias:"La Analista",            danger:3, seen:"Oficina de análisis, nivel -2",        known:"Encontrar con su lupa el detalle que nadie más vio" },
+  maria:   { alias:"Esmeralda",              danger:4, seen:"Un pasillo oscuro, cámara en mano",    known:"Fotos que nadie sabe cuándo tomó" },
+  john:    { alias:"El Lector",              danger:3, seen:"Archivo central, detrás de un periódico", known:"Leer el periódico... y a las personas" },
+  mario:   { alias:"Línea Segura",           danger:4, seen:"Junto a un teléfono que no existe",    known:"Llamadas que oficialmente nunca ocurrieron" }
+};
+function missionCode(id){ var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9000; return "OP-" + (1000 + h) + "-" + id.slice(0, 2).toUpperCase(); }
 var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "";
 function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
@@ -97,12 +114,15 @@ function screenReveal(){
   $s.innerHTML = '<div class="center"><div class="radar"></div><h1>La verdad ha sido desclasificada</h1><p>Miren sus teléfonos</p></div>';
 }
 function screenFile(id){
-  var p = P(id), n = PLAYERS.indexOf(p) + 1;
+  var p = P(id), n = PLAYERS.indexOf(p) + 1, d = DOSSIER[id] || {};
   $s.innerHTML = '<div class="file"><div class="photo"><div class="clip"></div>' + (PHOTOS[id] ? '<img class="real" src="' + PHOTOS[id] + '" alt="">' : AV.tag(id, "")) + '<div class="cap">SUJETO 24-0' + n + '</div></div>' +
-    '<div class="doc"><div class="big-stamp">TESTIGO</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · NIVEL DE ACCESO: OMEGA</div><h1>' + esc(p.name) + '</h1>' +
+    '<div class="doc"><div class="big-stamp">TESTIGO</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · MISIÓN ' + missionCode(id) + '</div><h1>' + esc(p.name) + '</h1>' +
+    (d.alias ? '<div class="alias">alias «' + esc(d.alias) + '»</div>' : "") +
     '<div class="lbl">TEORÍA BAJO INVESTIGACIÓN</div><div class="val typing" id="th"></div>' +
-    '<div class="lbl">ESTADO</div><div class="val">Testimonio en curso</div>' +
-    '<div class="bars"><i style="width:92%"></i><i style="width:74%"></i><i style="width:58%"></i></div>' +
+    '<div class="grid2"><div><div class="lbl">NIVEL DE PELIGROSIDAD</div><div class="danger">' + [1, 2, 3, 4, 5].map(function(k){ return '<i class="' + (k <= (d.danger || 3) ? "on" : "") + '" style="animation-delay:' + (1 + k * .15) + 's"></i>'; }).join("") + '</div></div>' +
+    '<div><div class="lbl">ÚLTIMO AVISTAMIENTO</div><div class="val" style="font-size:2.5vh">' + esc(d.seen || "Desconocido") + '</div></div></div>' +
+    '<div class="lbl">CONOCIDO POR</div><div class="val">' + esc(d.known || "Información clasificada") + '</div>' +
+    '<div class="lbl">ESTADO</div><div class="val">Testimonio en curso · <span class="redact">borrado por orden superior</span></div>' +
     '<div class="reports"><span>INFORMES RECIBIDOS</span><span id="slots"></span></div></div></div>';
   type(document.getElementById("th"), p.theory || "Clasificada hasta que el testigo hable");
   VOTERS = null; Sound.sting();
