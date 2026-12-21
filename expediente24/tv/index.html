@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Expediente 24 · Pantalla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Expediente 24 · TV screen: the file of whoever is on stage. No buttons: the host picks from the phone. */
+:root{--bg:#0d0f0c;--ink:#e9efe2;--muted:#93a08a;--green:#7dff6a;--red:#ff3b3b;--amber:#ffcf4a;--paper:#efe6cf;--paperInk:#2a241a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px 800px at 50% -10%,#1d2a18 0%,var(--bg) 60%);color:var(--ink);font:2vh/1.4 Inter,system-ui,sans-serif;cursor:none}
+.mono,h1{font-family:"Special Elite",ui-monospace,monospace}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#dfffd6;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.ufo{position:absolute;font-size:5vh;animation:fly linear forwards;filter:drop-shadow(0 0 1vh rgba(125,255,106,.6))}
+@keyframes fly{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}
+.scan{position:fixed;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(rgba(0,0,0,0) 0 3px,rgba(0,0,0,.18) 3px 4px);mix-blend-mode:multiply}
+.scan:after{content:"";position:absolute;left:0;right:0;height:18vh;background:linear-gradient(rgba(125,255,106,0),rgba(125,255,106,.05),rgba(125,255,106,0));animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-20vh}to{top:110vh}}
+.top{position:fixed;top:3vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.stamp{display:inline-block;border:.3vh solid var(--red);color:var(--red);padding:.3vh 1.4vh;transform:rotate(-3deg);font-family:"Special Elite",monospace;font-size:2.2vh;letter-spacing:.15em}
+.rec{font-family:"Special Elite",monospace;color:var(--red);font-size:2.2vh;letter-spacing:.1em}
+.rec:before{content:"";display:inline-block;width:1.4vh;height:1.4vh;border-radius:50%;background:var(--red);margin-right:1vh;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#stage{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:10vh 5vw 6vh}
+/* the file */
+.file{display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center;width:100%;max-width:150vh}
+.photo{position:relative;background:var(--paper);padding:2vh 2vh 6vh;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(-2.5deg);animation:drop .8s cubic-bezier(.2,1.3,.4,1) both}
+.photo canvas{display:block;width:46vh;height:46vh;image-rendering:pixelated;background:#141810}
+.photo .cap{position:absolute;left:0;right:0;bottom:1.6vh;text-align:center;color:var(--paperInk);font-family:"Special Elite",monospace;font-size:2.4vh;letter-spacing:.1em}
+.clip{position:absolute;top:-2.4vh;left:50%;width:9vh;height:4vh;margin-left:-4.5vh;border:.7vh solid #8d969c;border-bottom:0;border-radius:1vh 1vh 0 0}
+.doc{background:var(--paper);color:var(--paperInk);padding:5vh 5vh 4vh;position:relative;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(.8deg);animation:drop .8s .15s cubic-bezier(.2,1.3,.4,1) both}
+.doc .no{font-family:"Special Elite",monospace;font-size:2.4vh;color:#8a1a1a;letter-spacing:.15em}
+.doc h1{font-size:12vh;line-height:1;margin:1.5vh 0 2vh;letter-spacing:-.01em}
+.doc .lbl{font-family:"Special Elite",monospace;font-size:2.1vh;letter-spacing:.12em;opacity:.65;margin-top:2.2vh}
+.doc .val{font-size:3.6vh;font-weight:800;min-height:4.4vh}
+.typing:after{content:"▌";animation:blink .7s steps(2) infinite;margin-left:.3vh}
+.bars{margin-top:2.6vh}
+.bars i{display:block;height:2vh;background:#1b1712;margin:1vh 0;border-radius:2px}
+.big-stamp{position:absolute;right:3vh;top:4vh;border:.8vh solid var(--red);color:var(--red);font-family:"Special Elite",monospace;font-size:5.5vh;padding:.5vh 2.4vh;transform:rotate(14deg);opacity:.9;animation:slam .5s .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{0%{transform:rotate(14deg) scale(3);opacity:0}100%{transform:rotate(14deg) scale(1);opacity:.9}}
+@keyframes drop{from{opacity:0;transform:translateY(-8vh) rotate(-8deg)}}
+.reports{margin-top:3vh;display:flex;align-items:center;gap:1.4vh;font-family:"Special Elite",monospace;font-size:2.4vh}
+.reports .slot{width:5vh;height:5vh;border:.3vh dashed rgba(42,36,26,.45);border-radius:.8vh;display:flex;align-items:center;justify-content:center}
+.reports .slot canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:.6vh;animation:pop .4s ease both}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
+/* waiting + start + reveal screens */
+.center{text-align:center}
+.center h1{font-size:9vh;color:var(--green);text-shadow:0 0 3vh rgba(125,255,106,.4);margin:3vh 0 1vh;animation:glitch 6s infinite}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(.4vh,-.2vh) skewX(8deg);text-shadow:-.6vh 0 var(--red),.6vh 0 #57c7ff}95%{transform:translate(-.4vh,.2vh)}}
+.center p{color:var(--muted);font-size:3vh;margin:0}
+.radar{width:34vh;height:34vh;margin:0 auto;border-radius:50%;border:.3vh solid rgba(125,255,106,.5);position:relative;overflow:hidden;background:repeating-radial-gradient(circle,rgba(125,255,106,.12) 0 .2vh,transparent .2vh 5.5vh)}
+.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(125,255,106,.55),rgba(125,255,106,0) 25%);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.go{margin-top:5vh;font:inherit;font-family:"Special Elite",monospace;font-size:4vh;background:var(--green);color:#0b1408;border:0;border-radius:1.5vh;padding:2vh 5vh;cursor:pointer}
+.go:focus{outline:.6vh solid #fff;outline-offset:.6vh}
+.hint{margin-top:2.5vh;color:var(--muted);font-size:2.2vh}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div class="top"><span class="stamp">TOP SECRET · EXPEDIENTE 24</span><span class="rec">TRANSMISIÓN EN VIVO</span></div>
+<div id="stage"></div>
+<div class="scan"></div>
+<script src="../avatars.js"></script>
+<script>
+/* Same list and database as the voting app (../index.html). Keep them in sync. */
+var PLAYERS = [
+  { id:"luis", name:"Luis", theory:"" }, { id:"angeles", name:"Angeles", theory:"" },
+  { id:"doriana", name:"Doriana", theory:"" }, { id:"john", name:"John", theory:"" },
+  { id:"maria", name:"Maria", theory:"" }, { id:"mario", name:"Mario", theory:"" }
+];
+var SUPABASE_URL = "https://xcseskfixzzxyzkwyozj.supabase.co";
+var SUPABASE_KEY = "sb_publishable_uGJ7x3GQvG23tHm0NywLWQ_NVvku_Ch";
+var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "";
+function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+function api(path){ return fetch(SUPABASE_URL + "/rest/v1/" + path, { headers:{ apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY } }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
+
+/* ---------- screens ---------- */
+function screenStart(){
+  $s.innerHTML = '<div class="center"><div class="radar"></div><h1>Noche de Teorías</h1><p>Pantalla del expediente</p><button class="go" id="go" autofocus>Iniciar transmisión</button><div class="hint">Pulsa OK en el control (activa el sonido)</div></div>';
+  var b = document.getElementById("go"); b.focus();
+  b.onclick = function(){ STARTED = true; Sound.start(); SHOWN = "?"; tick(); };
+}
+function screenWait(){
+  $s.innerHTML = '<div class="center"><div class="radar"></div><h1>Esperando al próximo testigo</h1><p>Mantengan sus gorros de aluminio puestos</p></div>';
+}
+function screenReveal(){
+  $s.innerHTML = '<div class="center"><div class="radar"></div><h1>La verdad ha sido desclasificada</h1><p>Miren sus teléfonos</p></div>';
+}
+function screenFile(id){
+  var p = P(id), n = PLAYERS.indexOf(p) + 1;
+  $s.innerHTML = '<div class="file"><div class="photo"><div class="clip"></div>' + AV.tag(id, "") + '<div class="cap">SUJETO 24-0' + n + '</div></div>' +
+    '<div class="doc"><div class="big-stamp">TESTIGO</div><div class="no">EXPEDIENTE Nº 24-0' + n + ' · NIVEL DE ACCESO: OMEGA</div><h1>' + esc(p.name) + '</h1>' +
+    '<div class="lbl">TEORÍA BAJO INVESTIGACIÓN</div><div class="val typing" id="th"></div>' +
+    '<div class="lbl">ESTADO</div><div class="val">Testimonio en curso</div>' +
+    '<div class="bars"><i style="width:92%"></i><i style="width:74%"></i><i style="width:58%"></i></div>' +
+    '<div class="reports"><span>INFORMES RECIBIDOS</span><span id="slots"></span></div></div></div>';
+  type(document.getElementById("th"), p.theory || "Clasificada hasta que el testigo hable");
+  VOTERS = ""; Sound.sting();
+}
+/* who already sent a report on this person: avatars only, never the scores */
+function showVoters(id, votes){
+  var others = PLAYERS.filter(function(p){ return p.id !== id; }), done = votes.map(function(v){ return v.voter; });
+  var key = done.slice().sort().join(","); if (key === VOTERS) return; VOTERS = key;
+  var el = document.getElementById("slots"); if (!el) return;
+  el.style.display = "flex"; el.style.gap = "1.2vh";
+  el.innerHTML = others.map(function(o){ return '<span class="slot">' + (done.indexOf(o.id) >= 0 ? AV.tag(o.id, "") : "") + '</span>'; }).join("") + '<span style="margin-left:1vh">' + done.length + ' / ' + others.length + '</span>';
+}
+var TT = null;
+function type(el, txt){ clearInterval(TT); var i = 0; el.textContent = ""; TT = setInterval(function(){ i++; el.textContent = txt.slice(0, i); if (i >= txt.length) { clearInterval(TT); el.classList.remove("typing"); } }, 55); }
+
+/* ---------- follow the database every 2 seconds ---------- */
+function tick(){
+  if (!STARTED) return;
+  api("e24_state?key=in.(reveal,stage)&select=key,value").then(function(rows){
+    var st = {}; rows.forEach(function(r){ st[r.key] = r.value; });
+    var want = st.reveal === true ? "#reveal" : (st.stage && P(st.stage) ? st.stage : "");
+    if (want !== SHOWN) { SHOWN = want; if (want === "#reveal") screenReveal(); else if (want) screenFile(want); else screenWait(); }
+    if (want && want[0] !== "#") return api("e24_votes?presenter=eq." + want + "&select=voter").then(function(v){ showVoters(want, v); });
+  }).catch(function(){});
+}
+setInterval(tick, 2000);
+
+/* ---------- mystery soundtrack, made live in the browser (no recordings, no copyright) ---------- */
+var Sound = (function(){
+  var ctx, master;
+  function start(){
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    master.gain.linearRampToValueAtTime(.55, ctx.currentTime + 4);
+    /* low drone: two detuned saws through a slowly breathing filter */
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.Q.value = 6; lp.connect(master);
+    var lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .07; lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    [55, 55.4, 82.4].forEach(function(f, i){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = i === 2 ? "triangle" : "sawtooth"; o.frequency.value = f; g.gain.value = i === 2 ? .05 : .09; o.connect(g); g.connect(lp); o.start(); });
+    /* every few seconds: an eerie theremin phrase or a burst of radio static */
+    (function next(){ setTimeout(function(){ Math.random() < .65 ? theremin() : staticBurst(); next(); }, 5000 + Math.random() * 7000); })();
+  }
+  function theremin(){
+    if (!ctx) return;
+    var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain();
+    var notes = [440, 466.2, 392, 349.2, 523.3, 311.1], a = notes[Math.floor(Math.random() * notes.length)], b = notes[Math.floor(Math.random() * notes.length)];
+    o.type = "sine"; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + 2.2);
+    v.frequency.value = 5.5; vg.gain.value = 7; v.connect(vg); vg.connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .8); g.gain.linearRampToValueAtTime(0, t + 3.2);
+    o.connect(g); g.connect(master); o.start(t); v.start(t); o.stop(t + 3.3); v.stop(t + 3.3);
+  }
+  function staticBurst(){
+    if (!ctx) return;
+    var len = ctx.sampleRate * .7, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .3 ? 1 : .25);
+    var s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
+    bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 1.2; g.gain.setValueAtTime(.05, t); g.gain.linearRampToValueAtTime(0, t + .7);
+    s.buffer = buf; s.connect(bp); bp.connect(g); g.connect(master); s.start(t);
+  }
+  /* a new witness on stage: a low hit and a rising tone */
+  function sting(){
+    if (!ctx) return;
+    var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(65, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.6);
+    g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+    var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 400; o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 1.9);
+    setTimeout(theremin, 900); staticBurst();
+  }
+  return { start:start, sting:sting };
+})();
+
+/* ---------- quiet sky ---------- */
+var SKY = document.getElementById("sky");
+for (var i = 0; i < 90; i++) { var st = document.createElement("div"); st.className = "star"; st.style.left = Math.random() * 100 + "%"; st.style.top = Math.random() * 100 + "%"; st.style.animationDelay = Math.random() * 3 + "s"; st.style.opacity = .3 + Math.random() * .7; SKY.appendChild(st); }
+(function ufo(){
+  var u = document.createElement("div"), ltr = Math.random() < .5, d = 14 + Math.random() * 10;
+  u.className = "ufo"; u.textContent = "🛸"; u.style.top = 4 + Math.random() * 80 + "%"; u.style.animationDuration = d + "s";
+  u.style.setProperty("--a", (ltr ? -10 : 110) + "vw"); u.style.setProperty("--b", (ltr ? 110 : -10) + "vw");
+  SKY.appendChild(u); setTimeout(function(){ u.remove(); }, d * 1000);
+  setTimeout(ufo, 9000 + Math.random() * 12000);
+})();
+
+screenStart();
+</script>
+</body>
+</html>

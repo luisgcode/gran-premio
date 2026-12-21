@@ -151,6 +151,7 @@ var CUR = null;            /* presenter being voted */
 var DRAFT = {};            /* scores being edited */
 var VOTES = [];            /* all votes: {voter, presenter, c1..c5} */
 var REVEALED = false;
+var STAGE = "";            /* who is presenting right now (the host picks it, the TV and phones follow) */
 var $app = document.getElementById("app");
 function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
@@ -168,8 +169,9 @@ function load(){
     REVEALED = localStorage.getItem("e24_reveal") === "1";
     return Promise.resolve();
   }
-  return Promise.all([api("e24_votes?select=*"), api("e24_state?key=eq.reveal&select=value")]).then(function(r){
-    VOTES = r[0] || []; REVEALED = !!(r[1] && r[1][0] && r[1][0].value === true);
+  return Promise.all([api("e24_votes?select=*"), api("e24_state?key=in.(reveal,stage)&select=key,value")]).then(function(r){
+    var st = {}; (r[1] || []).forEach(function(x){ st[x.key] = x.value; });
+    VOTES = r[0] || []; REVEALED = st.reveal === true; STAGE = st.stage && P(st.stage) ? st.stage : "";
   });
 }
 function saveVote(v){
@@ -183,6 +185,10 @@ function saveVote(v){
 function setReveal(on){
   if (!LIVE) { localStorage.setItem("e24_reveal", on ? "1" : "0"); REVEALED = on; return Promise.resolve(); }
   return api("e24_state?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify({ key:"reveal", value:on }) }).then(load);
+}
+function setStage(id){
+  if (!LIVE) { STAGE = id; return Promise.resolve(); }
+  return api("e24_state?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify({ key:"stage", value:id || null }) }).then(load);
 }
 function resetAll(){
   if (!LIVE) { localStorage.removeItem("e24_votes"); localStorage.removeItem("e24_reveal"); VOTES = []; REVEALED = false; return Promise.resolve(); }
@@ -204,9 +210,11 @@ function screenVote(){
   var others = PLAYERS.filter(function(p){ return p.id !== ME; });   /* nobody votes for themselves */
   var votedN = others.filter(function(p){ return myVote(p.id); }).length;
   var h = header() + '<div class="row"><p class="who">Agente: <b class="ia">' + A(ME, "sm") + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar identidad</button></div>';
+  if (ME === HOST) h += '<div class="card"><h2>En escena (televisor)</h2><p class="tally" style="margin:-6px 0 10px">Toca a quien va a exponer: el televisor muestra su expediente y los teléfonos saltan a su votación.</p><div class="grid">' + PLAYERS.map(function(p){ return '<button class="pick' + (STAGE === p.id ? " on" : "") + '" data-stage="' + p.id + '"><span class="pn">' + A(p.id, "sm") + esc(p.name) + '</span>' + (STAGE === p.id ? '<span class="ok">🎙️ en escena</span>' : "") + '</button>'; }).join("") + '</div><button class="ghost" data-stage="">Pantalla de espera (nadie en escena)</button></div>';
+  else if (STAGE) h += '<div class="card" style="text-align:center;padding:12px"><span class="tally">🎙️ En escena: </span><b class="ia">' + A(STAGE, "sm") + esc(P(STAGE).name) + '</b></div>';
   h += '<div class="card"><h2>¿Quién está revelando la verdad?</h2><div class="grid">' + others.map(function(p){
     var done = myVote(p.id);
-    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span>' + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 archivado</span>' : "") + '</button>';
+    return '<button class="pick' + (CUR === p.id ? " on" : "") + '" data-p="' + p.id + '"><span class="pn">' + A(p.id) + esc(p.name) + '</span>' + "" + (p.theory ? '<small>' + esc(p.theory) + '</small>' : "") + (done ? '<span class="ok">🔒 archivado</span>' : (STAGE === p.id ? '<span class="ok">🎙️ en escena</span>' : "")) + '</button>';
   }).join("") + '</div><p class="tally">Informes enviados: ' + votedN + ' de ' + others.length + '. Canal cifrado: nadie ve tus votos.</p></div>';
   if (CUR && myVote(CUR)) {
     var mv = myVote(CUR);
@@ -225,6 +233,7 @@ function screenVote(){
     CUR = b.dataset.p; var v = myVote(CUR); DRAFT = {}; if (v) CATS.forEach(function(c){ DRAFT[c.k] = v[c.k]; }); render();
   }; });
   $app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ DRAFT[b.dataset.c] = +b.dataset.n; render(); var nb = $app.querySelector('[data-c="' + b.dataset.c + '"][data-n="' + b.dataset.n + '"]'); if (nb) nb.classList.add("pop"); }; });
+  $app.querySelectorAll("[data-stage]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.stage; setStage(id).then(function(){ if (id && id !== ME && !myVote(id)) { CUR = id; DRAFT = {}; } render(); toast(id ? "En escena: " + P(id).name : "Pantalla de espera"); }).catch(function(){ toast("Interferencia en la señal. Intenta de nuevo"); }); }; });
   var sv = document.getElementById("save");
   if (sv) sv.onclick = function(){ confirmSend(); };
   var rv = document.getElementById("reveal");
@@ -280,10 +289,9 @@ function showAwards(S){
       return '<div class="drow"><b>' + A(v.voter, "xs") + esc(P(v.voter) ? P(v.voter).name : v.voter) + (v.voter === v.presenter ? ' <i>(a sí mismo)</i>' : '') + '</b><span class="dnums">' + CATS.map(function(c){ return '<em title="' + c.t + '">' + v[c.k] + '</em>'; }).join("") + '</span><strong>' + tot(v) + '</strong></div>';
     }).join("") + '</div>';
   }).join("") + '<p class="tally">Orden de los códigos: ' + CATS.map(function(c){ return c.t; }).join(" · ") + '</p></div>';
-  if (ME === HOST) h += '<button class="ghost" id="hide">Volver a clasificar (ocultar resultados)</button> <button class="ghost" id="wipe">Destruir todos los informes</button>';
+  if (ME === HOST) h += '<button class="ghost" id="hide">Volver a clasificar (ocultar resultados)</button>';
   document.getElementById("awards").innerHTML = h;
   var hd = document.getElementById("hide"); if (hd) hd.onclick = function(){ setReveal(false).then(function(){ REVEAL_T = null; render(); }); };
-  var wp = document.getElementById("wipe"); if (wp) wp.onclick = function(){ if (confirmWipe()) resetAll().then(function(){ REVEAL_T = null; render(); }); };
 }
 /* "are you sure?" inside the page, then the stamp comes down on the card */
 function confirmSend(){
@@ -356,7 +364,8 @@ function abduct(){
 }
 /* everyone's phone checks every few seconds whether the director revealed the results */
 load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
-setInterval(function(){ var was = REVEALED, n = VOTES.length; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); } else if (!REVEALED && ME === HOST && VOTES.length !== n && !document.querySelector(".ov")) render(); }).catch(function(){}); }, 4000);
+setInterval(function(){ var was = REVEALED, n = VOTES.length, ws = STAGE; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); }
+    else if (STAGE !== ws && !REVEALED && ME && !WELCOME && !document.querySelector(".ov")) { if (STAGE && STAGE !== ME && !myVote(STAGE) && !Object.keys(DRAFT).length) { CUR = STAGE; DRAFT = {}; } render(); } else if (!REVEALED && ME === HOST && VOTES.length !== n && !document.querySelector(".ov")) render(); }).catch(function(){}); }, 4000);
 </script>
 </body>
 </html>
