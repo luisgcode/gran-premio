@@ -26,25 +26,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .rec{font-family:"Special Elite",monospace;color:var(--red);font-size:2.2vh;letter-spacing:.1em}
 .rec:before{content:"";display:inline-block;width:1.4vh;height:1.4vh;border-radius:50%;background:var(--red);margin-right:1vh;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-#stage{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:10vh 5vw 6vh}
+#stage{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:12vh 3vw 4vh}
 /* the file */
-.file{display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center;width:100%;max-width:150vh}
+.file{display:grid;grid-template-columns:auto 1fr;gap:3.5vw;align-items:center;width:100%}
 .photo{position:relative;background:var(--paper);padding:2vh 2vh 6vh;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(-2.5deg);animation:drop .8s cubic-bezier(.2,1.3,.4,1) both}
-.photo canvas{display:block;width:46vh;height:46vh;image-rendering:pixelated;background:#141810}
-.photo img.real{display:block;width:52vh;height:52vh;object-fit:cover;background:#141810;filter:contrast(1.05)}
-.photo .cap{position:absolute;left:0;right:0;bottom:1.6vh;text-align:center;color:var(--paperInk);font-family:"Special Elite",monospace;font-size:2.4vh;letter-spacing:.1em}
+.photo canvas{display:block;width:62vh;height:62vh;image-rendering:pixelated;background:#141810}
+.photo img.real{display:block;width:62vh;height:62vh;object-fit:cover;background:#141810;filter:contrast(1.05)}
+.photo .cap{position:absolute;left:0;right:0;bottom:1.6vh;text-align:center;color:var(--paperInk);font-family:"Special Elite",monospace;font-size:2.8vh;letter-spacing:.1em}
 .clip{position:absolute;top:-2.4vh;left:50%;width:9vh;height:4vh;margin-left:-4.5vh;border:.7vh solid #8d969c;border-bottom:0;border-radius:1vh 1vh 0 0}
-.doc{background:var(--paper);color:var(--paperInk);padding:5vh 5vh 4vh;position:relative;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(.8deg);animation:drop .8s .15s cubic-bezier(.2,1.3,.4,1) both}
-.doc .no{font-family:"Special Elite",monospace;font-size:2.4vh;color:#8a1a1a;letter-spacing:.15em}
-.doc h1{font-size:10vh;line-height:1;margin:1.2vh 0 .4vh;letter-spacing:-.01em}
-.doc .alias{font-family:"Special Elite",monospace;font-size:2.8vh;color:#8a1a1a;margin-bottom:1vh}
+.doc{background:var(--paper);color:var(--paperInk);padding:4.5vh 5vh 4vh;position:relative;box-shadow:0 2vh 5vh rgba(0,0,0,.6);transform:rotate(.8deg);animation:drop .8s .15s cubic-bezier(.2,1.3,.4,1) both}
+.doc .no{font-family:"Special Elite",monospace;font-size:2.6vh;color:#8a1a1a;letter-spacing:.15em}
+.doc h1{font-size:11.5vh;line-height:1;margin:1.2vh 0 .4vh;letter-spacing:-.01em}
+.doc .alias{font-family:"Special Elite",monospace;font-size:3.4vh;color:#8a1a1a;margin-bottom:1vh}
 .doc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 4vh}
 .danger{display:flex;gap:.6vh;margin-top:.6vh}
-.danger i{width:4.2vh;height:2.4vh;border:.25vh solid #2a241a;border-radius:.3vh}
+.danger i{width:5vh;height:2.8vh;border:.25vh solid #2a241a;border-radius:.3vh}
 .danger i.on{background:#b3201e;border-color:#b3201e;animation:pop .4s ease both}
-.redact{background:#1b1712;color:transparent;border-radius:2px;padding:0 .4vh;user-select:none}
-.doc .lbl{font-family:"Special Elite",monospace;font-size:2.1vh;letter-spacing:.12em;opacity:.65;margin-top:2.2vh}
-.doc .val{font-size:3.1vh;font-weight:800;min-height:3.8vh;line-height:1.25}
+.redact{white-space:nowrap;display:inline-block;background:#1b1712;color:transparent;border-radius:2px;padding:0 .4vh;user-select:none}
+.doc .lbl{font-family:"Special Elite",monospace;font-size:2.3vh;letter-spacing:.12em;opacity:.65;margin-top:2.2vh}
+.doc .val{font-size:3.6vh;font-weight:800;min-height:4.2vh;line-height:1.22}
 .doc .lbl{margin-top:1.6vh}
 .typing:after{content:"▌";animation:blink .7s steps(2) infinite;margin-left:.3vh}
 .bars{margin-top:2.6vh}
@@ -52,8 +52,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 .big-stamp{position:absolute;right:4vh;top:11vh;border:.8vh solid var(--red);color:var(--red);font-family:"Special Elite",monospace;font-size:5.5vh;padding:.5vh 2.4vh;transform:rotate(14deg);opacity:.9;animation:slam .5s .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes slam{0%{transform:rotate(14deg) scale(3);opacity:0}100%{transform:rotate(14deg) scale(1);opacity:.9}}
 @keyframes drop{from{opacity:0;transform:translateY(-8vh) rotate(-8deg)}}
-.reports{margin-top:3vh;display:flex;align-items:center;gap:1.4vh;font-family:"Special Elite",monospace;font-size:2.4vh}
-.reports .slot{width:5vh;height:5vh;border:.3vh dashed rgba(42,36,26,.45);border-radius:.8vh;display:flex;align-items:center;justify-content:center}
+.reports{margin-top:2.6vh;display:flex;align-items:center;gap:1.4vh;font-family:"Special Elite",monospace;font-size:2.6vh}
+.reports .slot{width:6.5vh;height:6.5vh;border:.3vh dashed rgba(42,36,26,.45);border-radius:.8vh;display:flex;align-items:center;justify-content:center}
 .reports .slot canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:.6vh;animation:pop .4s ease both}
 @keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}}
 /* waiting + start + reveal screens */
@@ -66,6 +66,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 @keyframes spin{to{transform:rotate(360deg)}}
 .go{margin-top:5vh;font:inherit;font-family:"Special Elite",monospace;font-size:4vh;background:var(--green);color:#0b1408;border:0;border-radius:1.5vh;padding:2vh 5vh;cursor:pointer}
 .go:focus{outline:.6vh solid #fff;outline-offset:.6vh}
+/* the 20-minute clock and the burning fuse */
+#clock{position:fixed;top:1.2vh;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-family:"Special Elite",monospace;font-size:7.5vh;color:var(--green);text-shadow:0 0 2vh rgba(125,255,106,.5);letter-spacing:.06em;display:none}
+#clock small{display:inline-block;vertical-align:middle;font-size:2vh;line-height:1.3;letter-spacing:.25em;color:var(--muted);margin-left:2vh;text-align:left;text-shadow:none}
+#clock.red{color:var(--red);text-shadow:0 0 2.4vh rgba(255,59,59,.7);animation:beat 1s ease-in-out infinite}
+#clock.paused{color:var(--amber);text-shadow:0 0 2vh rgba(255,207,74,.5);animation:blink 1.4s steps(2) infinite}
+#clock.done{animation:blink .6s steps(2) infinite}
+@keyframes beat{50%{transform:translateX(-50%) scale(1.07)}}
+#edge{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}
+#edge rect{fill:none;stroke:var(--green);stroke-width:.9vh;stroke-linecap:round;filter:drop-shadow(0 0 1.2vh rgba(125,255,106,.8));transition:stroke-dashoffset .5s linear,stroke .8s}
+#edge.red rect{stroke:var(--red);filter:drop-shadow(0 0 1.6vh rgba(255,59,59,.9))}
+#vig{position:fixed;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 18vh rgba(255,0,0,.55);opacity:0;display:none}
+#vig.on{display:block;animation:vig 1s ease-in-out infinite}
+@keyframes vig{50%{opacity:1}}
+#fuse{position:fixed;left:0;right:0;bottom:0;height:2.2vh;z-index:4;background:rgba(255,255,255,.06);display:none}
+#fuse .burn{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2f6b28,var(--green));box-shadow:0 0 2vh rgba(125,255,106,.6);transition:width .5s linear}
+#fuse.red .burn{background:linear-gradient(90deg,#6b1f1f,var(--red));box-shadow:0 0 2.4vh rgba(255,59,59,.8)}
+#fuse .spark{position:absolute;top:50%;width:3.4vh;height:3.4vh;margin:-1.7vh 0 0 -1.7vh;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ffcf4a 30%,rgba(255,120,40,.6) 55%,transparent 70%);animation:spark .18s steps(2) infinite;transition:left .5s linear}
+@keyframes spark{50%{transform:scale(1.35) rotate(40deg)}}
+.alert{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);z-index:6;font-family:"Special Elite",monospace;font-size:9vh;color:var(--red);border:1.2vh solid var(--red);padding:1vh 5vh;background:rgba(10,0,0,.82);text-align:center;animation:slam2 .5s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 8vh rgba(255,59,59,.5)}
+.alert small{display:block;font-size:3vh;color:#fff;letter-spacing:.2em;margin-top:1vh}
+@keyframes slam2{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(3);opacity:0}100%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}
 .hint{margin-top:2.5vh;color:var(--muted);font-size:2.2vh}
 </style>
 </head>
@@ -73,6 +94,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 <div id="sky"></div>
 <div class="top"><span class="stamp">TOP SECRET · EXPEDIENTE 24</span><span class="rec">TRANSMISIÓN EN VIVO</span></div>
 <div id="stage"></div>
+<div id="clock"></div>
+<svg id="edge"><rect id="edgeR" rx="14" ry="14"/></svg>
+<div id="vig"></div>
+<div id="fuse"><div class="burn"></div><div class="spark"></div></div>
 <div class="scan"></div>
 <script src="../avatars.js"></script>
 <script>
@@ -96,7 +121,7 @@ var DOSSIER = {
   mario:   { alias:"Línea Segura",           danger:4, seen:"Junto a un teléfono que no existe",    known:"Llamadas que oficialmente nunca ocurrieron" }
 };
 function missionCode(id){ var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 9000; return "OP-" + (1000 + h) + "-" + id.slice(0, 2).toUpperCase(); }
-var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "";
+var $s = document.getElementById("stage"), STARTED = false, SHOWN = "?", VOTERS = "", TIMER = null, TALK_MS = 20 * 60000, FIRED = {};
 function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 function api(path){ return fetch(SUPABASE_URL + "/rest/v1/" + path, { headers:{ apikey:SUPABASE_KEY, Authorization:"Bearer " + SUPABASE_KEY } }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -141,14 +166,49 @@ function type(el, txt){ clearInterval(TT); var i = 0; el.textContent = ""; TT = 
 /* ---------- follow the database every 2 seconds ---------- */
 function tick(){
   if (!STARTED) return;
-  api("e24_state?key=in.(reveal,stage)&select=key,value").then(function(rows){
+  api("e24_state?key=in.(reveal,stage,timer)&select=key,value").then(function(rows){
     var st = {}; rows.forEach(function(r){ st[r.key] = r.value; });
+    TIMER = st.timer && (st.timer.end || st.timer.paused) ? st.timer : null;
     var want = st.reveal === true ? "#reveal" : (st.stage && P(st.stage) ? st.stage : "");
     if (want !== SHOWN) { SHOWN = want; if (want === "#reveal") screenReveal(); else if (want) screenFile(want); else screenWait(); }
     if (want && want[0] !== "#") return api("e24_votes?presenter=eq." + want + "&select=voter").then(function(v){ showVoters(want, v); });
   }).catch(function(){});
 }
 setInterval(tick, 2000);
+
+/* ---------- the 20-minute clock: green, red for the last 5 minutes, stamp at zero ---------- */
+var $clock = document.getElementById("clock"), $fuse = document.getElementById("fuse");
+function mmss(ms){ var s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function flash(html, ms){ var a = document.createElement("div"); a.className = "alert"; a.innerHTML = html; document.body.appendChild(a); if (ms) setTimeout(function(){ a.remove(); }, ms); return a; }
+var DONE_STAMP = null, $edge = document.getElementById("edge"), $edgeR = document.getElementById("edgeR"), $vig = document.getElementById("vig");
+/* a line around the whole screen that shrinks with the time left */
+function edge(frac, red){
+  var w = innerWidth, h = innerHeight, m = h * 0.012;
+  $edge.setAttribute("width", w); $edge.setAttribute("height", h);
+  $edgeR.setAttribute("x", m); $edgeR.setAttribute("y", m); $edgeR.setAttribute("width", w - 2 * m); $edgeR.setAttribute("height", h - 2 * m);
+  var len = 2 * (w + h - 4 * m);
+  $edgeR.style.strokeDasharray = len; $edgeR.style.strokeDashoffset = len * (1 - frac);
+  $edge.setAttribute("class", red ? "red" : "");
+}
+setInterval(function(){
+  var on = STARTED && TIMER && SHOWN && SHOWN[0] !== "#" && TIMER.who === SHOWN;
+  if (!on) { $clock.style.display = $fuse.style.display = $edge.style.display = "none"; $vig.className = ""; if (DONE_STAMP) { DONE_STAMP.remove(); DONE_STAMP = null; } return; }
+  var paused = !!TIMER.paused, left = paused ? TIMER.left : TIMER.end - Date.now(), red = left <= 5 * 60000, key = TIMER.end || 0;
+  $clock.style.display = $fuse.style.display = $edge.style.display = "block";
+  edge(Math.max(0, Math.min(1, left / TALK_MS)), red);
+  $vig.className = !paused && left > 0 && left <= 60000 ? "on" : "";
+  $clock.innerHTML = mmss(left) + '<small>' + (paused ? "EN<br>PAUSA" : left > 0 ? "TIEMPO DEL<br>TESTIGO" : "TIEMPO<br>AGOTADO") + '</small>';
+  $clock.className = paused ? "paused" : left <= 0 ? "red done" : red ? "red" : "";
+  if (paused) { if (DONE_STAMP) { DONE_STAMP.remove(); DONE_STAMP = null; } }
+  $fuse.className = red ? "red" : "";
+  var pct = Math.max(0, Math.min(100, left / TALK_MS * 100));
+  $fuse.querySelector(".burn").style.width = pct + "%"; $fuse.querySelector(".spark").style.left = pct + "%";
+  $fuse.querySelector(".spark").style.display = left > 0 ? "" : "none";
+  if (paused) return;
+  if (left > 0 && DONE_STAMP) { DONE_STAMP.remove(); DONE_STAMP = null; }
+  if (red && left > 0 && !FIRED[key + "r"]) { FIRED[key + "r"] = 1; if (left > 4.5 * 60000) { flash('ÚLTIMOS 5 MINUTOS<small>EL TESTIGO DEBE IR AL GRANO</small>', 3500); Sound.alarm(); } }
+  if (left <= 0 && !FIRED[key + "z"]) { FIRED[key + "z"] = 1; if (left > -10000) Sound.over(); DONE_STAMP = flash('TIEMPO AGOTADO<small>EL TESTIGO DEBE GUARDAR SILENCIO</small>'); }
+}, 250);
 
 /* ---------- mystery soundtrack, made live in the browser (no recordings, no copyright) ---------- */
 var Sound = (function(){
@@ -190,7 +250,20 @@ var Sound = (function(){
     var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 400; o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + 1.9);
     setTimeout(theremin, 900); staticBurst();
   }
-  return { start:start, sting:sting };
+  /* five minutes left: two short alarm beeps, twice */
+  function alarm(){
+    if (!ctx) return;
+    [0, .25, .9, 1.15].forEach(function(d){ var t = ctx.currentTime + d, o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.value = 880; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g); g.connect(master); o.start(t); o.stop(t + .2); });
+  }
+  /* time is up: a falling siren and a hit */
+  function over(){
+    if (!ctx) return;
+    var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(120, t + 2.2);
+    g.gain.setValueAtTime(.18, t); g.gain.linearRampToValueAtTime(0, t + 2.4); o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.5);
+    sting();
+  }
+  return { start:start, sting:sting, alarm:alarm, over:over };
 })();
 
 /* ---------- quiet sky ---------- */

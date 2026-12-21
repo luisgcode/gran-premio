@@ -154,7 +154,9 @@ var CUR = null;            /* presenter being voted */
 var DRAFT = {};            /* scores being edited */
 var VOTES = [];            /* all votes: {voter, presenter, c1..c5} */
 var REVEALED = false;
-var STAGE = "";            /* who is presenting right now (the host picks it, the TV and phones follow) */
+var STAGE = "";
+var TIMER = null;          /* the 20-minute clock, run by the host: running {end, who} or paused {paused:true, left, who} */
+var TALK_MIN = 20;            /* who is presenting right now (the host picks it, the TV and phones follow) */
 var $app = document.getElementById("app");
 function P(id){ return PLAYERS.filter(function(p){ return p.id === id; })[0]; }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
@@ -172,9 +174,9 @@ function load(){
     REVEALED = localStorage.getItem("e24_reveal") === "1";
     return Promise.resolve();
   }
-  return Promise.all([api("e24_votes?select=*"), api("e24_state?key=in.(reveal,stage)&select=key,value")]).then(function(r){
+  return Promise.all([api("e24_votes?select=*"), api("e24_state?key=in.(reveal,stage,timer)&select=key,value")]).then(function(r){
     var st = {}; (r[1] || []).forEach(function(x){ st[x.key] = x.value; });
-    VOTES = r[0] || []; REVEALED = st.reveal === true; STAGE = st.stage && P(st.stage) ? st.stage : "";
+    VOTES = r[0] || []; REVEALED = st.reveal === true; STAGE = st.stage && P(st.stage) ? st.stage : ""; TIMER = st.timer && (st.timer.end || st.timer.paused) ? st.timer : null;
   });
 }
 function saveVote(v){
@@ -193,6 +195,20 @@ function setStage(id){
   if (!LIVE) { STAGE = id; return Promise.resolve(); }
   return api("e24_state?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify({ key:"stage", value:id || null }) }).then(load);
 }
+function setTimer(v){
+  if (!LIVE) { TIMER = v; return Promise.resolve(); }
+  return api("e24_state?on_conflict=key", { method:"POST", headers:{ Prefer:"resolution=merge-duplicates,return=minimal" }, body:JSON.stringify({ key:"timer", value:v }) }).then(load);
+}
+function mmss(ms){ ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function clockHTML(){
+  if (!STAGE) return "";
+  var on = TIMER && TIMER.who === STAGE;
+  if (!on) return '<button class="primary" id="tStart" style="margin-top:12px">⏱ Iniciar ' + TALK_MIN + ' minutos para ' + esc(P(STAGE).name) + '</button>';
+  var paused = !!TIMER.paused, btn = 'style="background:#20261c;color:var(--ink);border:1px solid var(--line);padding:12px 6px;font-weight:700"';
+  return '<p class="tally" style="margin:12px 0 8px">⏱ Tiempo de ' + esc(P(STAGE).name) + ': <b id="hostClock" style="font-size:20px">' + mmss(paused ? TIMER.left : TIMER.end - Date.now()) + '</b>' + (paused ? ' <span style="color:var(--amber)">(en pausa)</span>' : "") + '</p>' +
+    '<div class="grid" style="grid-template-columns:1fr 1fr 1fr">' + (paused ? '<button id="tResume" ' + btn + '>▶ Reanudar</button>' : '<button id="tPause" ' + btn + '>⏸ Pausar</button>') + '<button id="tRestart" ' + btn + '>↺ Reiniciar</button><button id="tStop" ' + btn + '>■ Detener</button></div>';
+}
+setInterval(function(){ var c = document.getElementById("hostClock"); if (c && TIMER && !TIMER.paused) { var left = TIMER.end - Date.now(); c.textContent = left > 0 ? mmss(left) : "Tiempo agotado"; c.style.color = left <= 5 * 60000 ? "var(--red)" : "var(--green)"; } }, 500);
 function resetAll(){
   if (!LIVE) { localStorage.removeItem("e24_votes"); localStorage.removeItem("e24_reveal"); VOTES = []; REVEALED = false; return Promise.resolve(); }
   return api("e24_votes?voter=neq.__none__", { method:"DELETE", headers:{ Prefer:"return=minimal" } }).then(function(){ return setReveal(false); });
@@ -213,7 +229,7 @@ function screenVote(){
   var others = PLAYERS.filter(function(p){ return p.id !== ME; });   /* nobody votes for themselves */
   var votedN = others.filter(function(p){ return myVote(p.id); }).length;
   var h = header() + '<div class="row"><p class="who">Agente: <b class="ia">' + A(ME, "sm") + esc(P(ME).name) + '</b></p><button class="ghost" id="chgMe">Cambiar identidad</button></div>';
-  if (ME === HOST) h += '<div class="card"><h2>En escena (televisor)</h2><p class="tally" style="margin:-6px 0 10px">Toca a quien va a exponer: el televisor muestra su expediente y los teléfonos saltan a su votación.</p><div class="grid">' + PLAYERS.map(function(p){ return '<button class="pick' + (STAGE === p.id ? " on" : "") + '" data-stage="' + p.id + '"><span class="pn">' + A(p.id, "sm") + esc(p.name) + '</span>' + (STAGE === p.id ? '<span class="ok">🎙️ en escena</span>' : "") + '</button>'; }).join("") + '</div><button class="ghost" data-stage="">Pantalla de espera (nadie en escena)</button></div>';
+  if (ME === HOST) h += '<div class="card"><h2>En escena (televisor)</h2><p class="tally" style="margin:-6px 0 10px">Toca a quien va a exponer: el televisor muestra su expediente y los teléfonos saltan a su votación.</p><div class="grid">' + PLAYERS.map(function(p){ return '<button class="pick' + (STAGE === p.id ? " on" : "") + '" data-stage="' + p.id + '"><span class="pn">' + A(p.id, "sm") + esc(p.name) + '</span>' + (STAGE === p.id ? '<span class="ok">🎙️ en escena</span>' : "") + '</button>'; }).join("") + '</div>' + clockHTML() + '<button class="ghost" data-stage="">Pantalla de espera (nadie en escena)</button></div>';
   else if (STAGE) h += '<div class="card" style="text-align:center;padding:12px"><span class="tally">🎙️ En escena: </span><b class="ia">' + A(STAGE, "sm") + esc(P(STAGE).name) + '</b></div>';
   h += '<div class="card"><h2>¿Quién está revelando la verdad?</h2><div class="grid">' + others.map(function(p){
     var done = myVote(p.id);
@@ -236,7 +252,12 @@ function screenVote(){
     CUR = b.dataset.p; var v = myVote(CUR); DRAFT = {}; if (v) CATS.forEach(function(c){ DRAFT[c.k] = v[c.k]; }); render();
   }; });
   $app.querySelectorAll("[data-c]").forEach(function(b){ b.onclick = function(){ DRAFT[b.dataset.c] = +b.dataset.n; render(); var nb = $app.querySelector('[data-c="' + b.dataset.c + '"][data-n="' + b.dataset.n + '"]'); if (nb) nb.classList.add("pop"); }; });
-  $app.querySelectorAll("[data-stage]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.stage; setStage(id).then(function(){ if (id && id !== ME && !myVote(id)) { CUR = id; DRAFT = {}; } render(); toast(id ? "En escena: " + P(id).name : "Pantalla de espera"); }).catch(function(){ toast("Interferencia en la señal. Intenta de nuevo"); }); }; });
+  $app.querySelectorAll("[data-stage]").forEach(function(b){ b.onclick = function(){ var id = b.dataset.stage; if (id === STAGE) return; setTimer(null).then(function(){ return setStage(id); }).then(function(){ if (id && id !== ME && !myVote(id)) { CUR = id; DRAFT = {}; } render(); toast(id ? "En escena: " + P(id).name : "Pantalla de espera"); }).catch(function(){ toast("Interferencia en la señal. Intenta de nuevo"); }); }; });
+  var ts = document.getElementById("tStart"); if (ts) ts.onclick = function(){ setTimer({ end: Date.now() + TALK_MIN * 60000, who: STAGE }).then(function(){ render(); toast("Reloj en marcha: " + TALK_MIN + " minutos"); }).catch(function(){ toast("Interferencia en la señal. Intenta de nuevo"); }); };
+  var tp = document.getElementById("tStop"); if (tp) tp.onclick = function(){ setTimer(null).then(render); };
+  var tz = document.getElementById("tPause"); if (tz) tz.onclick = function(){ setTimer({ paused:true, left: Math.max(0, TIMER.end - Date.now()), who: STAGE }).then(render); };
+  var tr = document.getElementById("tResume"); if (tr) tr.onclick = function(){ setTimer({ end: Date.now() + TIMER.left, who: STAGE }).then(render); };
+  var tq = document.getElementById("tRestart"); if (tq) tq.onclick = function(){ setTimer({ end: Date.now() + TALK_MIN * 60000, who: STAGE }).then(function(){ render(); toast("Reloj reiniciado: " + TALK_MIN + " minutos"); }); };
   var sv = document.getElementById("save");
   if (sv) sv.onclick = function(){ confirmSend(); };
   var rv = document.getElementById("reveal");
@@ -367,8 +388,8 @@ function abduct(){
 }
 /* everyone's phone checks every few seconds whether the director revealed the results */
 load().then(render).catch(function(){ $app.innerHTML = header() + '<p class="sub">No hay conexión con la base de votos. Revisa el internet y recarga.</p>'; });
-setInterval(function(){ var was = REVEALED, n = VOTES.length, ws = STAGE; load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); }
-    else if (STAGE !== ws && !REVEALED && ME && !WELCOME && !document.querySelector(".ov")) { if (STAGE && STAGE !== ME && !myVote(STAGE) && !Object.keys(DRAFT).length) { CUR = STAGE; DRAFT = {}; } render(); } else if (!REVEALED && ME === HOST && VOTES.length !== n && !document.querySelector(".ov")) render(); }).catch(function(){}); }, 4000);
+setInterval(function(){ var was = REVEALED, n = VOTES.length, ws = STAGE, wt = JSON.stringify(TIMER); load().then(function(){ if (REVEALED !== was) { REVEAL_T = null; render(); }
+    else if (STAGE !== ws && !REVEALED && ME && !WELCOME && !document.querySelector(".ov")) { if (STAGE && STAGE !== ME && !myVote(STAGE) && !Object.keys(DRAFT).length) { CUR = STAGE; DRAFT = {}; } render(); } else if (!REVEALED && ME === HOST && (VOTES.length !== n || JSON.stringify(TIMER) !== wt) && !document.querySelector(".ov") && !Object.keys(DRAFT).length) render(); }).catch(function(){}); }, 4000);
 </script>
 </body>
 </html>
