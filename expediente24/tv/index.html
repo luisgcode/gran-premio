@@ -291,9 +291,31 @@ var Glow = (function(){
   };
   /* how often a new ship appears, in seconds [min, max] */
   var RATE = { wait:[.9, 2], talk:[1.4, 2.8], red:[.7, 1.4], over:[.35, .7], reveal:[.2, .5] };
+  /* urgency U: 0 when the agent starts talking, 1 when the time is up */
+  var U = 0;
+  /* the colors walk from calm blue to purple, magenta, orange and finally pure red */
+  var STEPS = [
+    [0,   ["#0038ff", "#6a00ff", "#00a0ff"]],
+    [.35, ["#8a00ff", "#ff00b4", "#3000ff"]],
+    [.6,  ["#ff00b4", "#ff2a00", "#ff0080"]],
+    [.75, ["#ff3000", "#ff0000", "#ff7000"]],
+    [1,   ["#ff0000", "#ff0000", "#ff1400"]]
+  ];
+  function hex(c){ return "#" + c.map(function(v){ return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); }
+  function PAL(m){
+    if ((m !== "talk" && m !== "red") || !TIMER) return MOODS[m];
+    for (var i = 1; i < STEPS.length; i++) if (U <= STEPS[i][0]) break;
+    i = Math.min(i, STEPS.length - 1);
+    var a = STEPS[i - 1], b = STEPS[i], k = Math.max(0, Math.min(1, (U - a[0]) / (b[0] - a[0])));
+    return a[1].map(function(h, j){ var x = rgb(h), y = rgb(b[1][j]); return hex([0, 1, 2].map(function(q){ return x[q] + (y[q] - x[q]) * k; })); });
+  }
+  /* everything gets faster as the time runs out */
+  function fast(r, m){ return (m === "talk" || m === "red") ? r * (1 - .7 * U) : r; }
   function mood(){
+    U = 0;
     if (SHOWN === "#reveal") return "reveal";
     var on = TIMER && SHOWN && SHOWN[0] !== "#" && TIMER.who === SHOWN;
+    if (on) { var lft = TIMER.paused ? TIMER.left : TIMER.end - Date.now(); U = Math.max(0, Math.min(1, 1 - lft / TALK_MS)); }
     if (on && !TIMER.paused) { var left = TIMER.end - Date.now(); if (left <= 0) return "over"; if (left <= 5 * 60000) return "red"; }
     return SHOWN && SHOWN[0] !== "#" ? "talk" : "wait";
   }
@@ -308,7 +330,7 @@ var Glow = (function(){
   var ORBS = [0, .17, .33, .5, .66, .83].map(function(p, i){ return { p:p, v:(i % 2 ? -1 : 1) * (.03 + i * .006), c:rgb(MOODS.wait[i % 3]) }; });
 
   function spawn(m, fast){
-    var pal = MOODS[m], side = Math.floor(Math.random() * 4), u = .02 + Math.random() * .16, w = (Math.random() - .5) * .12;
+    var pal = PAL(m), side = Math.floor(Math.random() * 4), u = .02 + Math.random() * .16, w = (Math.random() - .5) * .12;
     var s = { c:rgb(pick(pal)), c2:rgb(pick(pal)), t:0, fast:fast, ph:Math.random() * 6 };
     /* each ship travels along one edge band (top, bottom, left or right) */
     if (side === 0)      { s.ax = -.15; s.ay = u;     s.bx = 1.15;  s.by = u + w; }
@@ -322,7 +344,7 @@ var Glow = (function(){
   }
   function burst(m, n){
     for (var i = 0; i < n; i++) (function(k){ setTimeout(function(){ spawn(m, true); }, k * 120); })(i);
-    FLASH = { c:rgb(MOODS[m][0]), a:1 };
+    FLASH = { c:rgb(PAL(m)[0]), a:1 };
   }
   /* a point on the screen frame, p from 0 to 1 going around */
   function frame(p){
@@ -335,16 +357,16 @@ var Glow = (function(){
 
   function draw(now){
     var dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
-    var m = mood(), pal = MOODS[m];
+    var m = mood(), pal = PAL(m);
     g.clearRect(0, 0, W, H);
     g.globalCompositeOperation = "source-over";
 
     /* frame lights, fading toward the colors of the moment */
-    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .7 : .08) : m === "red" ? .3 + .15 * Math.sin(T * 4) : .2 + .08 * Math.sin(T * 1.3);
+    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .7 : .08) : (.2 + .25 * U) + (.08 + .14 * U) * Math.sin(T * (1.3 + 6 * U));
     ORBS.forEach(function(o, i){
       var tc = rgb(pal[i % pal.length]);
       for (var k = 0; k < 3; k++) o.c[k] += (tc[k] - o.c[k]) * Math.min(1, dt * 1.5);
-      o.p += o.v * dt * (m === "reveal" ? 4 : m === "red" || m === "over" ? 2 : 1);
+      o.p += o.v * dt * (m === "reveal" ? 4 : m === "over" ? 2 : 1 + 2.5 * U);
       var pt = frame(o.p), r = H * .3, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
       gr.addColorStop(0, col(o.c, strobe)); gr.addColorStop(1, col(o.c, 0));
       g.fillStyle = gr; g.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
@@ -352,7 +374,7 @@ var Glow = (function(){
 
     /* a whole side of the screen lights up and fades: a big, quick flash on the wall */
     nextSide -= dt;
-    if (nextSide <= 0) { var sr = SIDE_RATE[m]; nextSide = sr[0] + Math.random() * (sr[1] - sr[0]); SIDES.push({ side:Math.floor(Math.random() * 4), c:rgb(pick(pal)), a:1 }); }
+    if (nextSide <= 0) { var sr = SIDE_RATE[m]; nextSide = fast(sr[0] + Math.random() * (sr[1] - sr[0]), m); SIDES.push({ side:Math.floor(Math.random() * 4), c:rgb(pick(pal)), a:1 }); }
     SIDES = SIDES.filter(function(f){
       var d = f.side < 2 ? W * .28 : H * .35, gr;
       if (f.side === 0) gr = g.createLinearGradient(0, 0, d, 0);
@@ -367,7 +389,7 @@ var Glow = (function(){
     });
     /* a bright light that runs one full lap around the frame, like a police light */
     nextSweep -= dt;
-    if (nextSweep <= 0) { var wr = SWEEP_RATE[m]; nextSweep = wr[0] + Math.random() * (wr[1] - wr[0]); SWEEPS.push({ p:Math.random(), dir:Math.random() < .5 ? 1 : -1, c:rgb(pick(pal)), t:0 }); }
+    if (nextSweep <= 0) { var wr = SWEEP_RATE[m]; nextSweep = fast(wr[0] + Math.random() * (wr[1] - wr[0]), m); SWEEPS.push({ p:Math.random(), dir:Math.random() < .5 ? 1 : -1, c:rgb(pick(pal)), t:0 }); }
     SWEEPS = SWEEPS.filter(function(w){
       w.t += dt / 1.8; if (w.t >= 1) return false;
       for (var k = 7; k >= 0; k--) {
@@ -381,7 +403,7 @@ var Glow = (function(){
 
     /* new ships */
     next -= dt;
-    if (next <= 0) { var rr = RATE[m]; next = rr[0] + Math.random() * (rr[1] - rr[0]); spawn(m, m === "reveal" || m === "over" ? Math.random() < .7 : Math.random() < .45); }
+    if (next <= 0) { var rr = RATE[m]; next = fast(rr[0] + Math.random() * (rr[1] - rr[0]), m); spawn(m, m === "reveal" || m === "over" ? Math.random() < .7 : Math.random() < .45); }
 
     SHIPS = SHIPS.filter(function(s){
       s.t += dt / s.dur; if (s.t >= 1) return false;
