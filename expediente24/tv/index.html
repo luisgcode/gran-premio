@@ -89,10 +89,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(1400px
 @keyframes slam2{0%{transform:translate(-50%,-50%) rotate(-6deg) scale(3);opacity:0}100%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}
 #mute{position:fixed;right:4vw;top:7.5vh;z-index:5;font-family:"Special Elite",monospace;font-size:1.8vh;color:var(--muted);opacity:.7;display:none}
 .hint{margin-top:2.5vh;color:var(--muted);font-size:2.2vh}
+#glow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="sky"></div>
+<canvas id="glow"></canvas>
 <div class="top"><span class="stamp">TOP SECRET · EXPEDIENTE 24</span><span class="rec">TRANSMISIÓN EN VIVO</span></div>
 <div id="stage"></div>
 <div id="clock"></div>
@@ -138,6 +140,7 @@ function screenWait(){
   $s.innerHTML = '<div class="center"><div class="radar"></div><h1>Esperando al próximo agente</h1><p>Mantengan sus gorros de aluminio puestos</p></div>';
 }
 function screenReveal(){
+  Glow.burst("reveal", 10);
   $s.innerHTML = '<div class="center"><div class="radar"></div><h1>La verdad ha sido desclasificada</h1><p>Miren sus teléfonos</p></div>';
 }
 function screenFile(id){
@@ -152,7 +155,7 @@ function screenFile(id){
     '<div class="lbl">ESTADO</div><div class="val">Revelando la verdad · <span class="redact">borrado por orden superior</span></div>' +
     '<div class="reports"><span>INFORMES RECIBIDOS</span><span id="slots"></span></div></div></div>';
   type(document.getElementById("th"), p.theory || "Clasificada hasta que el agente hable");
-  VOTERS = null; Sound.sting();
+  VOTERS = null; Sound.sting(); Glow.burst("talk", 4);
 }
 /* who already sent a report on this person: avatars only, never the scores */
 function showVoters(id, votes){
@@ -181,7 +184,7 @@ setInterval(tick, 2000);
 /* ---------- the 20-minute clock: green, red for the last 5 minutes, stamp at zero ---------- */
 var $clock = document.getElementById("clock"), $fuse = document.getElementById("fuse");
 function mmss(ms){ var s = Math.ceil(Math.max(0, ms) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
-function flash(html, ms){ var a = document.createElement("div"); a.className = "alert"; a.innerHTML = html; document.body.appendChild(a); if (ms) setTimeout(function(){ a.remove(); }, ms); return a; }
+function flash(html, ms){ Glow.burst("red", 5); var a = document.createElement("div"); a.className = "alert"; a.innerHTML = html; document.body.appendChild(a); if (ms) setTimeout(function(){ a.remove(); }, ms); return a; }
 var DONE_STAMP = null, $edge = document.getElementById("edge"), $edgeR = document.getElementById("edgeR"), $vig = document.getElementById("vig");
 /* a line around the whole screen that shrinks with the time left */
 function edge(frac, red){
@@ -273,12 +276,122 @@ var Sound = (function(){
 /* ---------- quiet sky ---------- */
 var SKY = document.getElementById("sky");
 for (var i = 0; i < 90; i++) { var st = document.createElement("div"); st.className = "star"; st.style.left = Math.random() * 100 + "%"; st.style.top = Math.random() * 100 + "%"; st.style.animationDelay = Math.random() * 3 + "s"; st.style.opacity = .3 + Math.random() * .7; SKY.appendChild(st); }
-(function ufo(){
-  var u = document.createElement("div"), ltr = Math.random() < .5, d = 14 + Math.random() * 10;
-  u.className = "ufo"; u.textContent = "🛸"; u.style.top = 4 + Math.random() * 80 + "%"; u.style.animationDuration = d + "s";
-  u.style.setProperty("--a", (ltr ? -10 : 110) + "vw"); u.style.setProperty("--b", (ltr ? 110 : -10) + "vw");
-  SKY.appendChild(u); setTimeout(function(){ u.remove(); }, d * 1000);
-  setTimeout(ufo, 9000 + Math.random() * 12000);
+/* ---------- glow layer: ships and lights that travel along the screen edges.
+   TV backlights (Ambilight, Govee) copy the colors at the edges, so every ship also lights up the wall. ---------- */
+var Glow = (function(){
+  var cv = document.getElementById("glow"), g = cv.getContext("2d"), W, H, SC = .5;
+  function size(){ W = cv.width = Math.round(innerWidth * SC); H = cv.height = Math.round(innerHeight * SC); }
+  size(); addEventListener("resize", size);
+  var MOODS = {
+    wait:   ["#3fd0ff", "#b45cff", "#ffb347"],
+    talk:   ["#7dff6a", "#3fd0ff", "#c6ff4a"],
+    red:    ["#ff3b3b", "#ff7a2f", "#ff2f6d"],
+    over:   ["#ff2020", "#ff5a1f", "#ffffff"],
+    reveal: ["#ffd24a", "#ff4fd8", "#3fd0ff", "#7dff6a", "#ff7a2f"]
+  };
+  /* how often a new ship appears, in seconds [min, max] */
+  var RATE = { wait:[2.5, 5], talk:[4, 8], red:[1.8, 3.5], over:[.8, 1.6], reveal:[.5, 1.1] };
+  function mood(){
+    if (SHOWN === "#reveal") return "reveal";
+    var on = TIMER && SHOWN && SHOWN[0] !== "#" && TIMER.who === SHOWN;
+    if (on && !TIMER.paused) { var left = TIMER.end - Date.now(); if (left <= 0) return "over"; if (left <= 5 * 60000) return "red"; }
+    return SHOWN && SHOWN[0] !== "#" ? "talk" : "wait";
+  }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  function rgb(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function col(c, a){ return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + a + ")"; }
+
+  var SHIPS = [], FLASH = null, next = 1, T = 0, last = performance.now();
+  /* three soft lights that slowly go around the frame, so the wall is never dark */
+  var ORBS = [0, .33, .66].map(function(p, i){ return { p:p, v:.010 + i * .004, c:rgb(MOODS.wait[i]) }; });
+
+  function spawn(m, fast){
+    var pal = MOODS[m], side = Math.floor(Math.random() * 4), u = .02 + Math.random() * .16, w = (Math.random() - .5) * .12;
+    var s = { c:rgb(pick(pal)), c2:rgb(pick(pal)), t:0, fast:fast, ph:Math.random() * 6 };
+    /* each ship travels along one edge band (top, bottom, left or right) */
+    if (side === 0)      { s.ax = -.15; s.ay = u;     s.bx = 1.15;  s.by = u + w; }
+    else if (side === 1) { s.ax = -.15; s.ay = 1 - u; s.bx = 1.15;  s.by = 1 - u + w; }
+    else if (side === 2) { s.ax = u;    s.ay = -.15;  s.bx = u + w; s.by = 1.15; }
+    else                 { s.ax = 1 - u; s.ay = -.15; s.bx = 1 - u + w; s.by = 1.15; }
+    if (Math.random() < .5) { var tx = s.ax, ty = s.ay; s.ax = s.bx; s.ay = s.by; s.bx = tx; s.by = ty; }
+    s.dur = fast ? 1 + Math.random() * .8 : 7 + Math.random() * 7;
+    s.sz = fast ? .018 : .03 + Math.random() * .025;
+    if (SHIPS.length < 10) SHIPS.push(s);
+  }
+  function burst(m, n){
+    for (var i = 0; i < n; i++) (function(k){ setTimeout(function(){ spawn(m, true); }, k * 120); })(i);
+    FLASH = { c:rgb(MOODS[m][0]), a:1 };
+  }
+  /* a point on the screen frame, p from 0 to 1 going around */
+  function frame(p){
+    p = ((p % 1) + 1) % 1; var per = 2 * (W + H), d = p * per;
+    if (d < W) return [d, 0]; d -= W;
+    if (d < H) return [W, d]; d -= H;
+    if (d < W) return [W - d, H]; d -= W;
+    return [0, H - d];
+  }
+
+  function draw(now){
+    var dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
+    var m = mood(), pal = MOODS[m];
+    g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = "lighter";
+
+    /* frame lights, fading toward the colors of the moment */
+    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .45 : .12) : m === "red" ? .30 + .1 * Math.sin(T * 3) : .24;
+    ORBS.forEach(function(o, i){
+      var tc = rgb(pal[i % pal.length]);
+      for (var k = 0; k < 3; k++) o.c[k] += (tc[k] - o.c[k]) * Math.min(1, dt * 1.5);
+      o.p += o.v * dt * (m === "reveal" ? 4 : m === "red" || m === "over" ? 2 : 1);
+      var pt = frame(o.p), r = H * .32, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
+      gr.addColorStop(0, col(o.c, strobe)); gr.addColorStop(1, col(o.c, 0));
+      g.fillStyle = gr; g.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
+    });
+
+    /* new ships */
+    next -= dt;
+    if (next <= 0) { var rr = RATE[m]; next = rr[0] + Math.random() * (rr[1] - rr[0]); spawn(m, m === "reveal" || m === "over" ? Math.random() < .7 : Math.random() < .25); }
+
+    SHIPS = SHIPS.filter(function(s){
+      s.t += dt / s.dur; if (s.t >= 1) return false;
+      var x = (s.ax + (s.bx - s.ax) * s.t) * W, y = (s.ay + (s.by - s.ay) * s.t) * H, z = s.sz * H;
+      if (!s.fast) { var wob = Math.sin(T * 1.7 + s.ph) * z * .5; if (Math.abs(s.bx - s.ax) > Math.abs(s.by - s.ay)) y += wob; else x += wob; }
+      var dx = (s.bx - s.ax) * W, dy = (s.by - s.ay) * H, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+      /* halo: this is what the backlight picks up */
+      var hr = z * (s.fast ? 6 : 7), hg = g.createRadialGradient(x, y, 0, x, y, hr);
+      hg.addColorStop(0, col(s.c, s.fast ? .75 : .6)); hg.addColorStop(.35, col(s.c, .22)); hg.addColorStop(1, col(s.c, 0));
+      g.fillStyle = hg; g.fillRect(x - hr, y - hr, 2 * hr, 2 * hr);
+      /* light trail */
+      var tl = s.fast ? H * .9 : z * 9, tg = g.createLinearGradient(x, y, x - ux * tl, y - uy * tl);
+      tg.addColorStop(0, col(s.c, .85)); tg.addColorStop(1, col(s.c, 0));
+      g.strokeStyle = tg; g.lineCap = "round"; g.lineWidth = z * (s.fast ? .7 : .45);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * tl, y - uy * tl); g.stroke();
+      if (s.fast) return true;
+      /* the saucer itself */
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle = col(s.c, .55); g.beginPath(); g.ellipse(x, y - z * .28, z * .55, z * .42, 0, Math.PI, 0); g.fill();
+      var bg = g.createLinearGradient(x, y - z * .3, x, y + z * .3); bg.addColorStop(0, "#e9eef2"); bg.addColorStop(1, "#5d6872");
+      g.fillStyle = bg; g.beginPath(); g.ellipse(x, y, z * 1.25, z * .32, 0, 0, Math.PI * 2); g.fill();
+      for (var k = -2; k <= 2; k++) {
+        var on = Math.floor(T * 4 + k + s.ph) % 2 === 0;
+        g.fillStyle = col(on ? s.c : s.c2, on ? 1 : .5);
+        g.beginPath(); g.arc(x + k * z * .45, y + z * .08, z * .09, 0, Math.PI * 2); g.fill();
+      }
+      g.globalCompositeOperation = "lighter";
+      return true;
+    });
+
+    /* a burst of light around the whole frame when something happens */
+    if (FLASH) {
+      g.strokeStyle = col(FLASH.c, FLASH.a * .8); g.lineWidth = H * .14 * FLASH.a + 2;
+      g.strokeRect(0, 0, W, H);
+      FLASH.a -= dt * .9; if (FLASH.a <= 0) FLASH = null;
+    }
+    g.globalCompositeOperation = "source-over";
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  return { burst:burst };
 })();
 
 /* ?auto skips the start button (no sound): handy to preview the screen */
