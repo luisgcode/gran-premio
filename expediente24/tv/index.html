@@ -290,7 +290,7 @@ var Glow = (function(){
     reveal: ["#ffd24a", "#ff4fd8", "#3fd0ff", "#7dff6a", "#ff7a2f"]
   };
   /* how often a new ship appears, in seconds [min, max] */
-  var RATE = { wait:[2.5, 5], talk:[4, 8], red:[1.8, 3.5], over:[.8, 1.6], reveal:[.5, 1.1] };
+  var RATE = { wait:[.9, 2], talk:[1.4, 2.8], red:[.7, 1.4], over:[.35, .7], reveal:[.2, .5] };
   function mood(){
     if (SHOWN === "#reveal") return "reveal";
     var on = TIMER && SHOWN && SHOWN[0] !== "#" && TIMER.who === SHOWN;
@@ -303,7 +303,7 @@ var Glow = (function(){
 
   var SHIPS = [], FLASH = null, next = 1, T = 0, last = performance.now();
   /* three soft lights that slowly go around the frame, so the wall is never dark */
-  var ORBS = [0, .33, .66].map(function(p, i){ return { p:p, v:.010 + i * .004, c:rgb(MOODS.wait[i]) }; });
+  var ORBS = [0, .17, .33, .5, .66, .83].map(function(p, i){ return { p:p, v:(i % 2 ? -1 : 1) * (.03 + i * .006), c:rgb(MOODS.wait[i % 3]) }; });
 
   function spawn(m, fast){
     var pal = MOODS[m], side = Math.floor(Math.random() * 4), u = .02 + Math.random() * .16, w = (Math.random() - .5) * .12;
@@ -314,9 +314,9 @@ var Glow = (function(){
     else if (side === 2) { s.ax = u;    s.ay = -.15;  s.bx = u + w; s.by = 1.15; }
     else                 { s.ax = 1 - u; s.ay = -.15; s.bx = 1 - u + w; s.by = 1.15; }
     if (Math.random() < .5) { var tx = s.ax, ty = s.ay; s.ax = s.bx; s.ay = s.by; s.bx = tx; s.by = ty; }
-    s.dur = fast ? 1 + Math.random() * .8 : 7 + Math.random() * 7;
-    s.sz = fast ? .018 : .03 + Math.random() * .025;
-    if (SHIPS.length < 10) SHIPS.push(s);
+    s.dur = fast ? .8 + Math.random() * .7 : 4 + Math.random() * 4;
+    s.sz = fast ? .024 : .035 + Math.random() * .03;
+    if (SHIPS.length < 18) SHIPS.push(s);
   }
   function burst(m, n){
     for (var i = 0; i < n; i++) (function(k){ setTimeout(function(){ spawn(m, true); }, k * 120); })(i);
@@ -338,19 +338,19 @@ var Glow = (function(){
     g.globalCompositeOperation = "lighter";
 
     /* frame lights, fading toward the colors of the moment */
-    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .45 : .12) : m === "red" ? .30 + .1 * Math.sin(T * 3) : .24;
+    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .8 : .2) : m === "red" ? .55 + .2 * Math.sin(T * 4) : .45 + .12 * Math.sin(T * 1.3);
     ORBS.forEach(function(o, i){
       var tc = rgb(pal[i % pal.length]);
       for (var k = 0; k < 3; k++) o.c[k] += (tc[k] - o.c[k]) * Math.min(1, dt * 1.5);
       o.p += o.v * dt * (m === "reveal" ? 4 : m === "red" || m === "over" ? 2 : 1);
-      var pt = frame(o.p), r = H * .32, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
+      var pt = frame(o.p), r = H * .42, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
       gr.addColorStop(0, col(o.c, strobe)); gr.addColorStop(1, col(o.c, 0));
       g.fillStyle = gr; g.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
     });
 
     /* new ships */
     next -= dt;
-    if (next <= 0) { var rr = RATE[m]; next = rr[0] + Math.random() * (rr[1] - rr[0]); spawn(m, m === "reveal" || m === "over" ? Math.random() < .7 : Math.random() < .25); }
+    if (next <= 0) { var rr = RATE[m]; next = rr[0] + Math.random() * (rr[1] - rr[0]); spawn(m, m === "reveal" || m === "over" ? Math.random() < .7 : Math.random() < .45); }
 
     SHIPS = SHIPS.filter(function(s){
       s.t += dt / s.dur; if (s.t >= 1) return false;
@@ -358,12 +358,12 @@ var Glow = (function(){
       if (!s.fast) { var wob = Math.sin(T * 1.7 + s.ph) * z * .5; if (Math.abs(s.bx - s.ax) > Math.abs(s.by - s.ay)) y += wob; else x += wob; }
       var dx = (s.bx - s.ax) * W, dy = (s.by - s.ay) * H, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
       /* halo: this is what the backlight picks up */
-      var hr = z * (s.fast ? 6 : 7), hg = g.createRadialGradient(x, y, 0, x, y, hr);
-      hg.addColorStop(0, col(s.c, s.fast ? .75 : .6)); hg.addColorStop(.35, col(s.c, .22)); hg.addColorStop(1, col(s.c, 0));
+      var hr = z * (s.fast ? 9 : 10), hg = g.createRadialGradient(x, y, 0, x, y, hr);
+      hg.addColorStop(0, col(s.c, 1)); hg.addColorStop(.35, col(s.c, .4)); hg.addColorStop(1, col(s.c, 0));
       g.fillStyle = hg; g.fillRect(x - hr, y - hr, 2 * hr, 2 * hr);
       /* light trail */
       var tl = s.fast ? H * .9 : z * 9, tg = g.createLinearGradient(x, y, x - ux * tl, y - uy * tl);
-      tg.addColorStop(0, col(s.c, .85)); tg.addColorStop(1, col(s.c, 0));
+      tg.addColorStop(0, col(s.c, 1)); tg.addColorStop(1, col(s.c, 0));
       g.strokeStyle = tg; g.lineCap = "round"; g.lineWidth = z * (s.fast ? .7 : .45);
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - ux * tl, y - uy * tl); g.stroke();
       if (s.fast) return true;
@@ -383,7 +383,7 @@ var Glow = (function(){
 
     /* a burst of light around the whole frame when something happens */
     if (FLASH) {
-      g.strokeStyle = col(FLASH.c, FLASH.a * .8); g.lineWidth = H * .14 * FLASH.a + 2;
+      g.strokeStyle = col(FLASH.c, Math.min(1, FLASH.a)); g.lineWidth = H * .24 * FLASH.a + 2;
       g.strokeRect(0, 0, W, H);
       FLASH.a -= dt * .9; if (FLASH.a <= 0) FLASH = null;
     }
