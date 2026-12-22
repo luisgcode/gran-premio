@@ -283,11 +283,11 @@ var Glow = (function(){
   function size(){ W = cv.width = Math.round(innerWidth * SC); H = cv.height = Math.round(innerHeight * SC); }
   size(); addEventListener("resize", size);
   var MOODS = {
-    wait:   ["#3fd0ff", "#b45cff", "#ffb347"],
-    talk:   ["#7dff6a", "#3fd0ff", "#c6ff4a"],
-    red:    ["#ff3b3b", "#ff7a2f", "#ff2f6d"],
-    over:   ["#ff2020", "#ff5a1f", "#ffffff"],
-    reveal: ["#ffd24a", "#ff4fd8", "#3fd0ff", "#7dff6a", "#ff7a2f"]
+    wait:   ["#0038ff", "#8a00ff", "#ff5a00"],
+    talk:   ["#ff0000", "#ff00b4", "#6a00ff"],
+    red:    ["#ff0000", "#ff3000", "#ff0040"],
+    over:   ["#ff0000", "#ff2000", "#ff0000"],
+    reveal: ["#ff0000", "#ff00c8", "#0030ff", "#ffc000", "#8000ff"]
   };
   /* how often a new ship appears, in seconds [min, max] */
   var RATE = { wait:[.9, 2], talk:[1.4, 2.8], red:[.7, 1.4], over:[.35, .7], reveal:[.2, .5] };
@@ -301,7 +301,9 @@ var Glow = (function(){
   function rgb(h){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
   function col(c, a){ return "rgba(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + "," + a + ")"; }
 
-  var SHIPS = [], FLASH = null, next = 1, T = 0, last = performance.now();
+  var SHIPS = [], FLASH = null, next = 1, T = 0, last = performance.now(), SIDES = [], SWEEPS = [], nextSide = 1.5, nextSweep = 3;
+  /* how often a side lights up and a light runs around the frame, in seconds */
+  var SIDE_RATE = { wait:[2, 4], talk:[2.5, 5], red:[1, 2], over:[.3, .6], reveal:[.25, .5] }, SWEEP_RATE = { wait:[4, 7], talk:[5, 9], red:[2, 4], over:[1.5, 2.5], reveal:[1, 2] };
   /* three soft lights that slowly go around the frame, so the wall is never dark */
   var ORBS = [0, .17, .33, .5, .66, .83].map(function(p, i){ return { p:p, v:(i % 2 ? -1 : 1) * (.03 + i * .006), c:rgb(MOODS.wait[i % 3]) }; });
 
@@ -335,17 +337,46 @@ var Glow = (function(){
     var dt = Math.min(.1, (now - last) / 1000); last = now; T += dt;
     var m = mood(), pal = MOODS[m];
     g.clearRect(0, 0, W, H);
-    g.globalCompositeOperation = "lighter";
+    g.globalCompositeOperation = "source-over";
 
     /* frame lights, fading toward the colors of the moment */
-    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .8 : .2) : m === "red" ? .55 + .2 * Math.sin(T * 4) : .45 + .12 * Math.sin(T * 1.3);
+    var strobe = m === "over" ? (Math.sin(T * 7) > 0 ? .7 : .08) : m === "red" ? .3 + .15 * Math.sin(T * 4) : .2 + .08 * Math.sin(T * 1.3);
     ORBS.forEach(function(o, i){
       var tc = rgb(pal[i % pal.length]);
       for (var k = 0; k < 3; k++) o.c[k] += (tc[k] - o.c[k]) * Math.min(1, dt * 1.5);
       o.p += o.v * dt * (m === "reveal" ? 4 : m === "red" || m === "over" ? 2 : 1);
-      var pt = frame(o.p), r = H * .42, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
+      var pt = frame(o.p), r = H * .3, gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
       gr.addColorStop(0, col(o.c, strobe)); gr.addColorStop(1, col(o.c, 0));
       g.fillStyle = gr; g.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
+    });
+
+    /* a whole side of the screen lights up and fades: a big, quick flash on the wall */
+    nextSide -= dt;
+    if (nextSide <= 0) { var sr = SIDE_RATE[m]; nextSide = sr[0] + Math.random() * (sr[1] - sr[0]); SIDES.push({ side:Math.floor(Math.random() * 4), c:rgb(pick(pal)), a:1 }); }
+    SIDES = SIDES.filter(function(f){
+      var d = f.side < 2 ? W * .28 : H * .35, gr;
+      if (f.side === 0) gr = g.createLinearGradient(0, 0, d, 0);
+      else if (f.side === 1) gr = g.createLinearGradient(W, 0, W - d, 0);
+      else if (f.side === 2) gr = g.createLinearGradient(0, 0, 0, d);
+      else gr = g.createLinearGradient(0, H, 0, H - d);
+      gr.addColorStop(0, col(f.c, f.a)); gr.addColorStop(1, col(f.c, 0));
+      g.fillStyle = gr;
+      if (f.side === 0) g.fillRect(0, 0, d, H); else if (f.side === 1) g.fillRect(W - d, 0, d, H);
+      else if (f.side === 2) g.fillRect(0, 0, W, d); else g.fillRect(0, H - d, W, d);
+      f.a -= dt * 2.2; return f.a > 0;
+    });
+    /* a bright light that runs one full lap around the frame, like a police light */
+    nextSweep -= dt;
+    if (nextSweep <= 0) { var wr = SWEEP_RATE[m]; nextSweep = wr[0] + Math.random() * (wr[1] - wr[0]); SWEEPS.push({ p:Math.random(), dir:Math.random() < .5 ? 1 : -1, c:rgb(pick(pal)), t:0 }); }
+    SWEEPS = SWEEPS.filter(function(w){
+      w.t += dt / 1.8; if (w.t >= 1) return false;
+      for (var k = 7; k >= 0; k--) {
+        var pt = frame(w.p + w.dir * (w.t - k * .018)), r = H * (.22 - k * .015), a = (1 - k / 8) * .95;
+        var gr = g.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], r);
+        gr.addColorStop(0, col(w.c, a)); gr.addColorStop(1, col(w.c, 0));
+        g.fillStyle = gr; g.fillRect(pt[0] - r, pt[1] - r, 2 * r, 2 * r);
+      }
+      return true;
     });
 
     /* new ships */
@@ -377,7 +408,7 @@ var Glow = (function(){
         g.fillStyle = col(on ? s.c : s.c2, on ? 1 : .5);
         g.beginPath(); g.arc(x + k * z * .45, y + z * .08, z * .09, 0, Math.PI * 2); g.fill();
       }
-      g.globalCompositeOperation = "lighter";
+      g.globalCompositeOperation = "source-over";
       return true;
     });
 
