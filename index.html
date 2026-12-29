@@ -150,6 +150,20 @@ body[data-season="navidad"] .snow{display:block}
 body[data-season="navidad"] .tree{display:block}
 .kart .hat{display:none}
 body[data-season="navidad"] .kart .hat{display:inline}
+/* Race tabs + wins by date */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{appearance:none;border:0;border-radius:10px;background:transparent;color:#cfe3f2;font:400 clamp(15px,4.2vw,20px)/1.2 var(--f-display);padding:8px 10px;cursor:pointer}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.16);color:#fff}
+.tab:focus-visible{outline:3px solid var(--lane-mark);outline-offset:-3px}
+.days{display:grid;gap:10px;position:relative;z-index:4}
+.day{background:rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 16px}
+.day h3{margin:0;font:700 16px/1.6 var(--f-body)}
+.day h3::first-letter{text-transform:uppercase}
+.day ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.day li{display:grid;max-width:460px;grid-template-columns:12px minmax(76px,130px) minmax(0,1fr) auto;gap:10px;align-items:center;line-height:1.6}
+.day .dot{width:12px;height:12px;border-radius:50%}
+.day .num{font-weight:700;color:var(--lane-mark)}
+@media (max-width:560px){.day{grid-template-columns:minmax(0,1fr)}}
 /* Panels */
 .panel{display:grid;gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -249,15 +263,21 @@ body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(
     <div class="status" id="status" aria-live="polite">Conectando…</div>
   </header>
 
-  <section class="race" aria-labelledby="race-title">
+  <section class="race" aria-label="La carrera y las victorias por fecha">
     <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="snow" id="snow" aria-hidden="true"></div>
     <div class="race-head">
-      <h2 id="race-title">La carrera</h2>
-      <span class="eyebrow">Cada victoria avanza una casilla · <span id="meta">Meta: 30 victorias</span></span>
+      <div class="tabs" role="tablist">
+        <button class="tab" id="tabRace" type="button" role="tab" aria-selected="true" aria-controls="viewRace">La carrera</button>
+        <button class="tab" id="tabDays" type="button" role="tab" aria-selected="false" aria-controls="viewDays">Por fecha</button>
+      </div>
+      <span class="eyebrow" id="raceRule">Cada victoria avanza una casilla · <span id="meta">Meta: 30 victorias</span></span>
     </div>
+    <div id="viewRace" role="tabpanel" aria-labelledby="tabRace">
     <div class="ticker" id="ticker" aria-live="polite">Todavía no hay victorias. La primera que se anote aparece aquí.</div>
     <div class="track" id="track"></div>
+    </div>
+    <div class="days" id="viewDays" role="tabpanel" aria-labelledby="tabDays" hidden></div>
     <canvas id="confetti" aria-hidden="true"></canvas>
   </section>
 
@@ -423,10 +443,11 @@ const SURPRISES={
     anim(e,[{transform:"translate(-80px,0)"},{transform:`translate(${rr.width*.25}px,-12px)`,offset:.25},{transform:`translate(${rr.width*.5}px,0)`,offset:.5},{transform:`translate(${rr.width*.75}px,-12px)`,offset:.75},{transform:`translate(${rr.width+20}px,0)`}],{duration:2600,easing:"linear"});
     setTimeout(()=>{kartFx(k,"hop");kartSay(k,pick(["¡Cuidado!","¡Un reno!","¡Frena, frena!"]));},1100);},
 };
-function surprise(name){if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden||!raceStarted)return;(SURPRISES[name]||SURPRISES[pick(Object.keys(SURPRISES))])();}
+function surprise(name){if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.hidden||!raceStarted||$("viewRace").hidden)return;(SURPRISES[name]||SURPRISES[pick(Object.keys(SURPRISES))])();}
 (function loopSurprise(){setTimeout(()=>{if(document.body.dataset.season==="navidad"&&Date.now()>quietUntil)surprise();loopSurprise();},70000+Math.random()*80000);})();
 let raceStarted=false;
 function renderRace(){
+  if($("viewRace").hidden)return; // no width to measure; setView renders it again
   const track=$("track"); const {tot}=counts(); const order=ranking();
   if(!S.players.length){track.style.height="auto";track.innerHTML=`<div class="race-empty">Todavía no hay jugadores.</div>`;return;}
   track.querySelectorAll(".race-empty").forEach(e=>e.remove());
@@ -553,7 +574,22 @@ function renderHistory(){
       :`<button class="btn ghost small" type="button" data-ask="${esc(k)}">Quitar</button>`);
     return `<li><span><span class="who"><span class="chip dot" style="background:${p?.color||"#999"};padding:0;border:0"></span>${esc(p?.name||"Jugador borrado")}</span> ganó <b>${esc(g?.name||w.game)}</b>${pts(w)!==1?` <span class="note">(${fmtN(pts(w))} punto${pts(w)===1?"":"s"})</span>`:""} <span class="note">${fmtWhen(w.at)}</span></span>${del}</li>`}).join("");
 }
-function renderAll(){renderRace();renderGeneral();renderGames();renderHistory();renderAdmin();}
+/* Wins by date: newest day first, each day in the order played */
+function renderDays(){
+  const days=new Map(), key=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"});
+  for(const w of S.wins.slice().sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))){
+    const d=new Date(w.at); if(isNaN(d))continue;
+    const k=key.format(d); if(!days.has(k))days.set(k,{d,ws:[]}); days.get(k).ws.push(w);}
+  $("viewDays").innerHTML=[...days.values()].reverse().map(({d,ws})=>`<article class="day"><h3>${esc(d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",timeZone:"America/Toronto"}))}</h3><ul>${ws.map(w=>{const p=pById(w.player);
+    return `<li><span class="dot" style="background:${p?.color||"#999"}"></span><b>${esc(p?.name||"Jugador borrado")}</b><span>${esc(gById(w.game)?.name||w.game)}</span><span class="num">+${fmtN(pts(w))}</span></li>`;}).join("")}</ul></article>`).join("")||`<div class="race-empty">Todavía no hay victorias.</div>`;
+}
+function setView(days){
+  $("viewRace").hidden=days; $("viewDays").hidden=!days; $("raceRule").hidden=days;
+  $("tabRace").setAttribute("aria-selected",String(!days)); $("tabDays").setAttribute("aria-selected",String(days));
+  if(!days)renderRace();
+}
+$("tabRace").onclick=()=>setView(false); $("tabDays").onclick=()=>setView(true);
+function renderAll(){renderRace();renderDays();renderGeneral();renderGames();renderHistory();renderAdmin();}
 
 /* ---------- Admin (?admin): writes data.json in the repo through the GitHub API ---------- */
 const REPO="luisgcode/gran-premio", API="https://api.github.com/repos/"+REPO+"/contents/data.json";
@@ -710,7 +746,7 @@ function gameFX(gameId,sub,ids=[]){
 const joinNames=a=>a.length<2?(a[0]||""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 /* ws: the new wins of one game (one or several players, one or several each) */
 function announce(ws){
-  quietUntil=Date.now()+15000;
+  quietUntil=Date.now()+15000; setView(false); // back to the track so the celebration is visible
   const g=gById(ws[0].game), gn=esc(g?.name||ws[0].game), {tot,per}=counts();
   const ids=[...new Set(ws.map(w=>w.player))].filter(pById), t=$("ticker"); if(!ids.length)return;
   if(ids.length===1){const p=pById(ids[0]),n=ws.length;
