@@ -92,6 +92,10 @@
     {
       "id": "arcadia",
       "name": "Arcadia"
+    },
+    {
+      "id": "cascadia",
+      "name": "Cascadia"
     }
   ],
   "wins": [
@@ -234,6 +238,26 @@
       "game": "uno",
       "at": "2026-12-22T21:05:00-05:00",
       "points": 0.5
+    },
+    {
+      "player": "angeles",
+      "game": "ticket",
+      "at": "2026-12-25T19:30:00-05:00"
+    },
+    {
+      "player": "john",
+      "game": "cascadia",
+      "at": "2026-12-25T21:00:00-05:00"
+    },
+    {
+      "player": "angeles",
+      "game": "catan",
+      "at": "2026-12-27T19:30:00-05:00"
+    },
+    {
+      "player": "doriana",
+      "game": "catan",
+      "at": "2026-12-27T21:00:00-05:00"
     }
   ],
   "sharedLines": [
